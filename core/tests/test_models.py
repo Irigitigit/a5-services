@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from django.test import TestCase
 from django.contrib.auth import get_user_model
-from core.models import Customer, Transaction
+from core.models import Customer, Transaction, Payment
 
 User = get_user_model()
 
@@ -163,3 +163,57 @@ class TransactionModelTest(TestCase):
             total=Decimal('100.00'),
         )
         self.assertIn('Rental', str(t))  # capital R — uses get_business_display()
+
+
+class PaymentModelTest(TestCase):
+    def setUp(self):
+        self.txn = Transaction.objects.create(
+            business=Transaction.Business.RENTAL,
+            subtotal=Decimal('1000.00'),
+            tax_amount=Decimal('0.00'),
+            total=Decimal('1000.00'),
+        )
+
+    def test_create_payment(self):
+        p = Payment.objects.create(
+            transaction=self.txn,
+            amount=Decimal('500.00'),
+            method=Payment.Method.CASH,
+            kind=Payment.Kind.PAYMENT,
+        )
+        self.assertEqual(p.amount, Decimal('500.00'))
+        self.assertIsNotNone(p.paid_at)
+
+    def test_deposit_kind(self):
+        p = Payment.objects.create(
+            transaction=self.txn,
+            amount=Decimal('200.00'),
+            kind=Payment.Kind.DEPOSIT,
+        )
+        self.assertEqual(p.kind, Payment.Kind.DEPOSIT)
+
+    def test_refund_kind(self):
+        p = Payment.objects.create(
+            transaction=self.txn,
+            amount=Decimal('200.00'),
+            kind=Payment.Kind.REFUND,
+        )
+        self.assertEqual(p.kind, Payment.Kind.REFUND)
+
+    def test_amount_is_decimal(self):
+        p = Payment.objects.create(
+            transaction=self.txn, amount=Decimal('99.99')
+        )
+        self.assertIsInstance(p.amount, Decimal)
+
+    def test_str(self):
+        p = Payment.objects.create(
+            transaction=self.txn, amount=Decimal('100.00'), kind=Payment.Kind.DOWNPAYMENT
+        )
+        self.assertIn('100.00', str(p))
+
+    def test_gcash_method(self):
+        p = Payment.objects.create(
+            transaction=self.txn, amount=Decimal('500.00'), method=Payment.Method.GCASH
+        )
+        self.assertEqual(p.method, Payment.Method.GCASH)

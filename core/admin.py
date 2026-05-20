@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from .models import User, Customer, Transaction
+from .models import User, Customer, Transaction, Payment
 
 
 @admin.register(User)
@@ -27,3 +27,10 @@ class TransactionAdmin(admin.ModelAdmin):
     list_filter     = ('business', 'status')
     search_fields   = ('customer__name',)
     readonly_fields = ('created_at', 'updated_at')
+
+
+@admin.register(Payment)
+class PaymentAdmin(admin.ModelAdmin):
+    list_display  = ('__str__', 'transaction', 'method', 'kind', 'paid_at')
+    list_filter   = ('method', 'kind')
+    readonly_fields = ('paid_at', 'created_at', 'updated_at')

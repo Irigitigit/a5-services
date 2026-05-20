@@ -102,3 +102,26 @@ class Transaction(TimeStampedModel):
 
     def __str__(self):
         return f"TXN-{self.pk} ({self.get_business_display()})"
+
+
+class Payment(TimeStampedModel):
+    class Method(models.TextChoices):
+        CASH  = 'cash',  'Cash'
+        GCASH = 'gcash', 'GCash'
+
+    class Kind(models.TextChoices):
+        PAYMENT     = 'payment',     'Payment'
+        DEPOSIT     = 'deposit',     'Deposit'
+        DOWNPAYMENT = 'downpayment', 'Downpayment'
+        REFUND      = 'refund',      'Refund'
+
+    transaction = models.ForeignKey(
+        Transaction, on_delete=models.PROTECT, related_name='payments'
+    )
+    amount  = models.DecimalField(max_digits=10, decimal_places=2)
+    method  = models.CharField(max_length=20, choices=Method.choices, default=Method.CASH)
+    kind    = models.CharField(max_length=15, choices=Kind.choices, default=Kind.PAYMENT)
+    paid_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.get_kind_display()} ₱{self.amount}"
