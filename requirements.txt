@@ -1,4 +1,5 @@
 Django==4.2.16
+dj-database-url==2.1.0
 python-decouple==3.8
 WeasyPrint==62.3
 django-allauth==0.63.3
