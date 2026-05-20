@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
@@ -30,3 +31,19 @@ class User(AbstractUser):
         help_text='Staff presence toggle. Only meaningful for admin/staff roles. '
                   'When True, inquiry reminder emails stop being sent.'
     )
+
+
+class Customer(TimeStampedModel):
+    name    = models.CharField(max_length=200)
+    phone   = models.CharField(max_length=20)
+    email   = models.EmailField(blank=True)
+    notes   = models.TextField(blank=True)
+    account = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True, blank=True,
+        related_name='customer_profile',
+    )
+
+    def __str__(self):
+        return self.name

@@ -1,5 +1,6 @@
 from django.test import TestCase
 from django.contrib.auth import get_user_model
+from core.models import Customer
 
 User = get_user_model()
 
@@ -39,3 +40,30 @@ class UserModelTest(TestCase):
         )
         self.assertEqual(user.role, User.Role.CUSTOMER)
         self.assertFalse(user.is_available)
+
+
+class CustomerModelTest(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='cust', password='p', role=User.Role.CUSTOMER)
+
+    def test_create_customer_minimum_fields(self):
+        c = Customer.objects.create(name='Juan dela Cruz', phone='09171234567')
+        self.assertEqual(str(c), 'Juan dela Cruz')
+
+    def test_email_is_optional(self):
+        c = Customer.objects.create(name='Maria', phone='0917')
+        self.assertEqual(c.email, '')
+
+    def test_account_is_nullable(self):
+        c = Customer.objects.create(name='Walk-in', phone='0917')
+        self.assertIsNone(c.account)
+
+    def test_link_to_user_account(self):
+        c = Customer.objects.create(name='Juan', phone='0917', account=self.user)
+        self.assertEqual(c.account, self.user)
+        self.assertEqual(self.user.customer_profile, c)
+
+    def test_has_timestamps(self):
+        c = Customer.objects.create(name='Juan', phone='0917')
+        self.assertIsNotNone(c.created_at)
+        self.assertIsNotNone(c.updated_at)
