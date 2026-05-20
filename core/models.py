@@ -47,3 +47,34 @@ class Customer(TimeStampedModel):
 
     def __str__(self):
         return self.name
+
+
+class Transaction(TimeStampedModel):
+    class Business(models.TextChoices):
+        RENTAL   = 'rental',   'Rental'
+        PRINTING = 'printing', 'Printing'
+
+    class Status(models.TextChoices):
+        OPEN           = 'open',          'Open'
+        PAID           = 'paid',          'Paid'
+        PARTIALLY_PAID = 'partially_paid', 'Partially Paid'
+        VOID           = 'void',          'Void'
+
+    customer   = models.ForeignKey(
+        Customer, on_delete=models.PROTECT,
+        null=True, blank=True, related_name='transactions'
+    )
+    staff      = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+        null=True, blank=True, related_name='transactions'
+    )
+    business   = models.CharField(max_length=10, choices=Business.choices)
+    subtotal   = models.DecimalField(max_digits=10, decimal_places=2)
+    tax_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    total      = models.DecimalField(max_digits=10, decimal_places=2)
+    status     = models.CharField(
+        max_length=15, choices=Status.choices, default=Status.OPEN
+    )
+
+    def __str__(self):
+        return f"TXN-{self.pk} ({self.business})"

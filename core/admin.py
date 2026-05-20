@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from .models import User, Customer
+from .models import User, Customer, Transaction
 
 
 @admin.register(User)
@@ -19,3 +19,11 @@ class CustomUserAdmin(UserAdmin):
 class CustomerAdmin(admin.ModelAdmin):
     list_display  = ('name', 'phone', 'email', 'account', 'created_at')
     search_fields = ('name', 'phone', 'email')
+
+
+@admin.register(Transaction)
+class TransactionAdmin(admin.ModelAdmin):
+    list_display    = ('__str__', 'customer', 'staff', 'business', 'total', 'status', 'created_at')
+    list_filter     = ('business', 'status')
+    search_fields   = ('customer__name',)
+    readonly_fields = ('created_at', 'updated_at')

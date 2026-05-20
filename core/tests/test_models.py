@@ -1,6 +1,8 @@
+from decimal import Decimal
+
 from django.test import TestCase
 from django.contrib.auth import get_user_model
-from core.models import Customer
+from core.models import Customer, Transaction
 
 User = get_user_model()
 
@@ -76,3 +78,62 @@ class CustomerModelTest(TestCase):
         self.assertIsNone(c.account)
         # Customer row still exists — not cascade-deleted
         self.assertTrue(Customer.objects.filter(pk=c.pk).exists())
+
+
+class TransactionModelTest(TestCase):
+    def setUp(self):
+        self.staff = User.objects.create_user(username='staff2', password='p', role=User.Role.STAFF)
+        self.customer = Customer.objects.create(name='Juan', phone='0917')
+
+    def test_create_transaction(self):
+        t = Transaction.objects.create(
+            customer=self.customer,
+            staff=self.staff,
+            business=Transaction.Business.RENTAL,
+            subtotal=Decimal('500.00'),
+            tax_amount=Decimal('0.00'),
+            total=Decimal('500.00'),
+        )
+        self.assertEqual(t.status, Transaction.Status.OPEN)
+        self.assertEqual(t.total, Decimal('500.00'))
+
+    def test_subtotal_is_decimal(self):
+        t = Transaction.objects.create(
+            business=Transaction.Business.PRINTING,
+            subtotal=Decimal('123.45'),
+            tax_amount=Decimal('0.00'),
+            total=Decimal('123.45'),
+        )
+        self.assertIsInstance(t.subtotal, Decimal)
+
+    def test_no_hard_delete_on_void(self):
+        """Voiding changes status; does not delete the row."""
+        t = Transaction.objects.create(
+            business=Transaction.Business.RENTAL,
+            subtotal=Decimal('100.00'),
+            tax_amount=Decimal('0.00'),
+            total=Decimal('100.00'),
+        )
+        t.status = Transaction.Status.VOID
+        t.save()
+        self.assertTrue(Transaction.objects.filter(pk=t.pk).exists())
+        self.assertEqual(Transaction.objects.get(pk=t.pk).status, 'void')
+
+    def test_customer_is_optional(self):
+        """Walk-in transaction with no customer record."""
+        t = Transaction.objects.create(
+            business=Transaction.Business.PRINTING,
+            subtotal=Decimal('50.00'),
+            tax_amount=Decimal('0.00'),
+            total=Decimal('50.00'),
+        )
+        self.assertIsNone(t.customer)
+
+    def test_str(self):
+        t = Transaction.objects.create(
+            business=Transaction.Business.RENTAL,
+            subtotal=Decimal('100.00'),
+            tax_amount=Decimal('0.00'),
+            total=Decimal('100.00'),
+        )
+        self.assertIn('rental', str(t))
