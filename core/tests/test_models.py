@@ -67,3 +67,12 @@ class CustomerModelTest(TestCase):
         c = Customer.objects.create(name='Juan', phone='0917')
         self.assertIsNotNone(c.created_at)
         self.assertIsNotNone(c.updated_at)
+
+    def test_user_deletion_nullifies_account_not_customer(self):
+        """Deleting the linked User sets account=None; Customer row survives."""
+        c = Customer.objects.create(name='Juan', phone='0917', account=self.user)
+        self.user.delete()
+        c.refresh_from_db()
+        self.assertIsNone(c.account)
+        # Customer row still exists — not cascade-deleted
+        self.assertTrue(Customer.objects.filter(pk=c.pk).exists())
