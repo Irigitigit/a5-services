@@ -41,7 +41,15 @@ INSTALLED_APPS = [
     'rentals',
     'printing',
     'website',
+    # django-allauth (configured in Phase 5 — social login for customers)
+    # 'django.contrib.sites',
+    # 'allauth',
+    # 'allauth.account',
+    # 'allauth.socialaccount',
+    # 'allauth.socialaccount.providers.google',
 ]
+
+SITE_ID = 1  # Required by django-allauth (Phase 5)
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
