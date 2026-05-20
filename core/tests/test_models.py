@@ -119,6 +119,32 @@ class TransactionModelTest(TestCase):
         self.assertTrue(Transaction.objects.filter(pk=t.pk).exists())
         self.assertEqual(Transaction.objects.get(pk=t.pk).status, 'void')
 
+    def test_hard_delete_is_forbidden(self):
+        """Transaction.delete() must raise PermissionDenied — use VOID instead."""
+        from django.core.exceptions import PermissionDenied
+        t = Transaction.objects.create(
+            business=Transaction.Business.RENTAL,
+            subtotal=Decimal('100.00'),
+            tax_amount=Decimal('0.00'),
+            total=Decimal('100.00'),
+        )
+        with self.assertRaises(PermissionDenied):
+            t.delete()
+        # Row still exists
+        self.assertTrue(Transaction.objects.filter(pk=t.pk).exists())
+
+    def test_clean_validates_total_equals_subtotal_plus_tax(self):
+        """clean() raises ValidationError if total != subtotal + tax_amount."""
+        from django.core.exceptions import ValidationError
+        t = Transaction(
+            business=Transaction.Business.RENTAL,
+            subtotal=Decimal('100.00'),
+            tax_amount=Decimal('0.00'),
+            total=Decimal('999.00'),  # wrong total
+        )
+        with self.assertRaises(ValidationError):
+            t.clean()
+
     def test_customer_is_optional(self):
         """Walk-in transaction with no customer record."""
         t = Transaction.objects.create(
@@ -136,4 +162,4 @@ class TransactionModelTest(TestCase):
             tax_amount=Decimal('0.00'),
             total=Decimal('100.00'),
         )
-        self.assertIn('rental', str(t))
+        self.assertIn('Rental', str(t))  # capital R — uses get_business_display()

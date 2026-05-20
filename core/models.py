@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
@@ -70,11 +72,33 @@ class Transaction(TimeStampedModel):
     )
     business   = models.CharField(max_length=10, choices=Business.choices)
     subtotal   = models.DecimalField(max_digits=10, decimal_places=2)
-    tax_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    tax_amount = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('0'))
     total      = models.DecimalField(max_digits=10, decimal_places=2)
     status     = models.CharField(
         max_length=15, choices=Status.choices, default=Status.OPEN
     )
 
+    def clean(self):
+        """Enforce that total == subtotal + tax_amount."""
+        from django.core.exceptions import ValidationError
+        if self.subtotal is not None and self.tax_amount is not None and self.total is not None:
+            expected = self.subtotal + self.tax_amount
+            if self.total != expected:
+                raise ValidationError(
+                    f'total ({self.total}) must equal subtotal + tax_amount '
+                    f'({self.subtotal} + {self.tax_amount} = {expected})'
+                )
+
+    def delete(self, *args, **kwargs):
+        """
+        Hard deletes of transactions are forbidden.
+        Use status=VOID + an ActivityLog entry instead.
+        """
+        from django.core.exceptions import PermissionDenied
+        raise PermissionDenied(
+            f"Transaction {self.pk} cannot be hard-deleted. "
+            "Set status to VOID and log an ActivityLog entry instead."
+        )
+
     def __str__(self):
-        return f"TXN-{self.pk} ({self.business})"
+        return f"TXN-{self.pk} ({self.get_business_display()})"
