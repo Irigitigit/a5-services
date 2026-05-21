@@ -125,3 +125,16 @@ class Payment(TimeStampedModel):
 
     def __str__(self):
         return f"{self.get_kind_display()} ₱{self.amount}"
+
+
+class Receipt(TimeStampedModel):
+    transaction    = models.OneToOneField(
+        Transaction, on_delete=models.PROTECT, related_name='receipt'
+    )
+    receipt_number = models.CharField(max_length=20, unique=True)
+    pdf_file       = models.FileField(upload_to='receipts/%Y/%m/', blank=True)
+    issued_at      = models.DateTimeField(auto_now_add=True)
+    emailed        = models.BooleanField(default=False)
+
+    def __str__(self):
+        return self.receipt_number

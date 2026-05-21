@@ -2,7 +2,8 @@ from decimal import Decimal
 
 from django.test import TestCase
 from django.contrib.auth import get_user_model
-from core.models import Customer, Transaction, Payment
+from core.models import Customer, Transaction, Payment, Receipt
+from core.services import generate_receipt_number
 
 User = get_user_model()
 
@@ -217,3 +218,56 @@ class PaymentModelTest(TestCase):
             transaction=self.txn, amount=Decimal('500.00'), method=Payment.Method.GCASH
         )
         self.assertEqual(p.method, Payment.Method.GCASH)
+
+
+class ReceiptModelTest(TestCase):
+    def setUp(self):
+        self.txn = Transaction.objects.create(
+            business=Transaction.Business.PRINTING,
+            subtotal=Decimal('100.00'),
+            tax_amount=Decimal('0.00'),
+            total=Decimal('100.00'),
+        )
+
+    def test_receipt_number_format(self):
+        num = generate_receipt_number()
+        import re
+        self.assertRegex(num, r'^\d{4}-\d{6}$')  # e.g. 2026-000001
+
+    def test_receipt_number_increments(self):
+        n1 = generate_receipt_number()
+        Receipt.objects.create(transaction=self.txn, receipt_number=n1)
+        txn2 = Transaction.objects.create(
+            business=Transaction.Business.RENTAL,
+            subtotal=Decimal('50.00'), tax_amount=Decimal('0.00'), total=Decimal('50.00')
+        )
+        n2 = generate_receipt_number()
+        self.assertNotEqual(n1, n2)
+
+    def test_receipt_number_unique(self):
+        Receipt.objects.create(transaction=self.txn, receipt_number='2026-000001')
+        with self.assertRaises(Exception):
+            txn2 = Transaction.objects.create(
+                business=Transaction.Business.RENTAL,
+                subtotal=Decimal('50.00'), tax_amount=Decimal('0.00'), total=Decimal('50.00')
+            )
+            Receipt.objects.create(transaction=txn2, receipt_number='2026-000001')
+
+    def test_emailed_defaults_false(self):
+        r = Receipt.objects.create(transaction=self.txn, receipt_number='2026-000002')
+        self.assertFalse(r.emailed)
+
+    def test_str_is_receipt_number(self):
+        r = Receipt.objects.create(transaction=self.txn, receipt_number='2026-000003')
+        self.assertEqual(str(r), '2026-000003')
+
+    def test_has_timestamps(self):
+        r = Receipt.objects.create(transaction=self.txn, receipt_number='2026-000010')
+        self.assertIsNotNone(r.created_at)
+        self.assertIsNotNone(r.updated_at)
+
+    def test_one_receipt_per_transaction(self):
+        """Receipt has OneToOne with Transaction — second receipt for same txn raises."""
+        Receipt.objects.create(transaction=self.txn, receipt_number='2026-000004')
+        with self.assertRaises(Exception):
+            Receipt.objects.create(transaction=self.txn, receipt_number='2026-000005')
