@@ -1,5 +1,5 @@
 from django.db import models
-from core.models import TimeStampedModel, Customer, Transaction
+from core.models import TimeStampedModel
 
 
 class Service(TimeStampedModel):

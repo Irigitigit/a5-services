@@ -1,4 +1,3 @@
-from decimal import Decimal
 from django.test import TestCase
 from printing.models import Service
 
@@ -22,13 +21,11 @@ class ServiceModelTest(TestCase):
         )
         self.assertEqual(str(svc), 'Mug Printing')
 
-    def test_is_active_default_true(self):
-        svc = Service.objects.create(
-            name='Lanyard',
-            category=Service.Category.LANYARD,
-            unit=Service.Unit.PER_PIECE,
-        )
-        self.assertTrue(svc.is_active)
+    def test_all_category_choices(self):
+        choices = [c.value for c in Service.Category]
+        for expected in ('paper_printing', 'photocopy', 'id_printing', 'lanyard',
+                         'shirt_printing', 'mug_printing', 'sticker'):
+            self.assertIn(expected, choices)
 
     def test_all_unit_choices(self):
         choices = [c.value for c in Service.Unit]
