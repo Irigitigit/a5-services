@@ -50,8 +50,31 @@ class ServiceVariant(TimeStampedModel):
         return self.label
 
     def get_unit_price(self, quantity):
-        """Return unit price for quantity. PricingTier bulk-discount logic added in Task 3."""
-        return self.unit_price
+        """Return unit price for a given quantity, applying the best matching tier if any.
+
+        PricingTier is defined later in this module; resolves at call time — no circular import.
+        """
+        tier = (
+            PricingTier.objects
+            .filter(variant=self, min_qty__lte=quantity)
+            .order_by('-min_qty')
+            .first()
+        )
+        return tier.unit_price if tier else self.unit_price
 
 
-# PricingTier, PrintJob, PrintJobItem, PrintFile added in Tasks 3-6.
+class PricingTier(models.Model):
+    variant    = models.ForeignKey(
+        ServiceVariant, on_delete=models.CASCADE, related_name='pricing_tiers'
+    )
+    min_qty    = models.PositiveIntegerField()
+    unit_price = models.DecimalField(max_digits=10, decimal_places=2)
+
+    class Meta:
+        ordering = ['min_qty']
+
+    def __str__(self):
+        return f"{self.variant.label} ≥{self.min_qty} → ₱{self.unit_price}"
+
+
+# PrintJob, PrintJobItem, PrintFile added in Tasks 4-6.

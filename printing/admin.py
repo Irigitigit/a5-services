@@ -1,5 +1,11 @@
 from django.contrib import admin
-from .models import Service, ServiceVariant
+from .models import Service, ServiceVariant, PricingTier
+
+
+class PricingTierInline(admin.TabularInline):
+    model  = PricingTier
+    extra  = 1
+    fields = ('min_qty', 'unit_price')
 
 
 class ServiceVariantInline(admin.TabularInline):
@@ -24,4 +30,4 @@ class ServiceVariantAdmin(admin.ModelAdmin):
     list_filter     = ('service', 'is_active', 'color_mode', 'sided')
     search_fields   = ('label', 'service__name')
     readonly_fields = ('created_at', 'updated_at')
-    # PricingTierInline added in Task 3
+    inlines         = [PricingTierInline]

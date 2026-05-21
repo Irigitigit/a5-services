@@ -1,6 +1,6 @@
 from decimal import Decimal
 from django.test import TestCase
-from printing.models import Service, ServiceVariant
+from printing.models import Service, ServiceVariant, PricingTier
 
 
 class ServiceModelTest(TestCase):
@@ -89,3 +89,51 @@ class ServiceVariantModelTest(TestCase):
         )
         self.assertEqual(variant.get_unit_price(1), Decimal('5.00'))
         self.assertEqual(variant.get_unit_price(100), Decimal('5.00'))
+
+
+class PricingTierModelTest(TestCase):
+    def setUp(self):
+        self.service = Service.objects.create(
+            name='Sticker Printing',
+            category=Service.Category.STICKER,
+            unit=Service.Unit.PER_SHEET,
+        )
+        self.variant = ServiceVariant.objects.create(
+            service=self.service,
+            label='Sticker Sheet',
+            unit_price=Decimal('20.00'),
+        )
+
+    def test_create_pricing_tier(self):
+        tier = PricingTier.objects.create(
+            variant=self.variant,
+            min_qty=10,
+            unit_price=Decimal('15.00'),
+        )
+        self.assertEqual(tier.min_qty, 10)
+        self.assertEqual(tier.unit_price, Decimal('15.00'))
+
+    def test_get_unit_price_applies_best_tier(self):
+        PricingTier.objects.create(variant=self.variant, min_qty=10, unit_price=Decimal('15.00'))
+        PricingTier.objects.create(variant=self.variant, min_qty=50, unit_price=Decimal('10.00'))
+        # below first tier threshold — base price
+        self.assertEqual(self.variant.get_unit_price(5), Decimal('20.00'))
+        # exactly at first tier threshold
+        self.assertEqual(self.variant.get_unit_price(10), Decimal('15.00'))
+        # exactly at second tier threshold
+        self.assertEqual(self.variant.get_unit_price(50), Decimal('10.00'))
+        # above second tier — still second tier price
+        self.assertEqual(self.variant.get_unit_price(100), Decimal('10.00'))
+
+    def test_get_unit_price_no_tier_below_min(self):
+        PricingTier.objects.create(variant=self.variant, min_qty=20, unit_price=Decimal('12.00'))
+        # quantity below tier threshold — returns base price
+        self.assertEqual(self.variant.get_unit_price(5), Decimal('20.00'))
+
+    def test_unit_price_is_decimal(self):
+        tier = PricingTier.objects.create(
+            variant=self.variant,
+            min_qty=5,
+            unit_price=Decimal('18.00'),
+        )
+        self.assertIsInstance(tier.unit_price, Decimal)
