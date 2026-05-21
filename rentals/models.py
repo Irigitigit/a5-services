@@ -39,5 +39,47 @@ class TentType(TimeStampedModel):
         return self.total_units - booked
 
 
-# RentalOrder, RentalLineItem, and CustomTentSale will be added in Tasks 2-4.
+class RentalOrder(TimeStampedModel):
+    class Status(models.TextChoices):
+        RESERVED = 'reserved', 'Reserved'
+        OUT      = 'out',      'Out'
+        RETURNED = 'returned', 'Returned'
+        CLOSED   = 'closed',   'Closed'
+        OVERDUE  = 'overdue',  'Overdue'
+
+    transaction    = models.OneToOneField(
+        Transaction, on_delete=models.PROTECT, related_name='rental_order'
+    )
+    customer       = models.ForeignKey(
+        Customer, on_delete=models.PROTECT, related_name='rental_orders'
+    )
+    date_out       = models.DateField()
+    date_due       = models.DateField()
+    date_returned  = models.DateField(null=True, blank=True)
+    status         = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.RESERVED
+    )
+    deposit_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    damage_fee     = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True
+    )
+
+    @property
+    def is_overdue(self):
+        """True when date_due has passed and the order is still in an active status."""
+        return (
+            self.date_due < timezone.now().date()
+            and self.status in (self.Status.RESERVED, self.Status.OUT)
+        )
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.date_out and self.date_due and self.date_due < self.date_out:
+            raise ValidationError({'date_due': 'Return date must be on or after the date out.'})
+
+    def __str__(self):
+        return f"RentalOrder #{self.pk} — {self.customer} ({self.get_status_display()})"
+
+
+# RentalLineItem and CustomTentSale will be added in Tasks 3-4.
 # TentType.available_units() references them — safe because they resolve at call time.
