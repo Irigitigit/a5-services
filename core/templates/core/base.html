@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Business Management{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gray-100">
+    <nav class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap justify-between items-center h-14 gap-4">
+                <div class="flex items-center gap-5 text-sm flex-wrap">
+                    <a href="{% url 'core:dashboard' %}" class="font-bold text-gray-900 text-base">BizMgmt</a>
+                    <a href="{% url 'core:dashboard' %}" class="text-gray-600 hover:text-blue-600">Dashboard</a>
+                    {% if request.user.role == 'admin' %}
+                    <a href="{% url 'core:report_sales' %}" class="text-gray-600 hover:text-blue-600">Sales</a>
+                    <a href="{% url 'core:report_products' %}" class="text-gray-600 hover:text-blue-600">Products</a>
+                    <a href="{% url 'core:report_staff' %}" class="text-gray-600 hover:text-blue-600">Staff</a>
+                    <a href="{% url 'core:report_balances' %}" class="text-gray-600 hover:text-blue-600">Balances</a>
+                    <a href="{% url 'core:report_tents' %}" class="text-gray-600 hover:text-blue-600">Tents</a>
+                    <a href="/admin/" class="text-blue-600 hover:underline">Admin</a>
+                    {% endif %}
+                </div>
+                <div class="flex items-center gap-4 text-sm text-gray-600">
+                    <span>{{ request.user.username }}</span>
+                    <a href="{% url 'logout' %}" class="hover:text-gray-900">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

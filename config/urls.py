@@ -5,9 +5,8 @@ from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    # Phase 1: Django built-in auth (login/logout/password-reset for staff)
-    # Phase 5: Replace with allauth URLs for customer social login
     path('accounts/', include('django.contrib.auth.urls')),
+    path('', include('core.urls')),
 ]
 
 if settings.DEBUG:
