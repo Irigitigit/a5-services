@@ -72,6 +72,9 @@ class PricingTier(models.Model):
 
     class Meta:
         ordering = ['min_qty']
+        constraints = [
+            models.UniqueConstraint(fields=['variant', 'min_qty'], name='unique_pricingtier_variant_qty')
+        ]
 
     def __str__(self):
         return f"{self.variant.label} ≥{self.min_qty} → ₱{self.unit_price}"

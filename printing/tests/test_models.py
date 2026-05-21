@@ -137,3 +137,13 @@ class PricingTierModelTest(TestCase):
             unit_price=Decimal('18.00'),
         )
         self.assertIsInstance(tier.unit_price, Decimal)
+
+    def test_str_contains_label_and_qty(self):
+        tier = PricingTier.objects.create(
+            variant=self.variant,
+            min_qty=10,
+            unit_price=Decimal('15.00'),
+        )
+        s = str(tier)
+        self.assertIn('Sticker Sheet', s)
+        self.assertIn('10', s)
