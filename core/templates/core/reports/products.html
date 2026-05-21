@@ -1,0 +1,82 @@
+{% extends 'core/base.html' %}
+{% block title %}Product Breakdown{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Product Breakdown</h1>
+    <a href="?date_from={{ date_from }}&date_to={{ date_to }}&export=csv"
+       class="bg-green-600 hover:bg-green-700 text-white text-sm font-medium px-4 py-2 rounded">
+        Export CSV
+    </a>
+</div>
+
+<form method="get" class="bg-white rounded-lg shadow-sm p-4 mb-6 flex flex-wrap gap-4 items-end">
+    <div>
+        <label class="block text-xs text-gray-500 mb-1">From</label>
+        <input type="date" name="date_from" value="{{ date_from }}"
+               class="border border-gray-300 rounded px-3 py-2 text-sm">
+    </div>
+    <div>
+        <label class="block text-xs text-gray-500 mb-1">To</label>
+        <input type="date" name="date_to" value="{{ date_to }}"
+               class="border border-gray-300 rounded px-3 py-2 text-sm">
+    </div>
+    <button type="submit"
+            class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded">
+        Filter
+    </button>
+</form>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b bg-gray-50">
+            <h2 class="text-sm font-semibold text-gray-700">Top Printing Variants</h2>
+        </div>
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b">
+                    <th class="text-left px-4 py-2 text-gray-500 font-medium">Variant</th>
+                    <th class="text-right px-4 py-2 text-gray-500 font-medium">Units</th>
+                    <th class="text-right px-4 py-2 text-gray-500 font-medium">Revenue</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for row in data.top_print_variants %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-2">{{ row.variant__label }}</td>
+                    <td class="px-4 py-2 text-right">{{ row.units }}</td>
+                    <td class="px-4 py-2 text-right font-medium">&#8369;{{ row.revenue|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="px-4 py-6 text-center text-gray-400">No data.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b bg-gray-50">
+            <h2 class="text-sm font-semibold text-gray-700">Top Tent Types</h2>
+        </div>
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b">
+                    <th class="text-left px-4 py-2 text-gray-500 font-medium">Tent Type</th>
+                    <th class="text-right px-4 py-2 text-gray-500 font-medium">Units</th>
+                    <th class="text-right px-4 py-2 text-gray-500 font-medium">Revenue</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for row in data.top_tent_types %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-2">{{ row.tent_type__name }}</td>
+                    <td class="px-4 py-2 text-right">{{ row.units }}</td>
+                    <td class="px-4 py-2 text-right font-medium">&#8369;{{ row.revenue|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="px-4 py-6 text-center text-gray-400">No data.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
