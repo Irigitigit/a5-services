@@ -105,4 +105,21 @@ class PrintJob(TimeStampedModel):
         return f"PrintJob #{self.pk} — {self.customer} ({self.get_status_display()})"
 
 
-# PrintJobItem and PrintFile added in Tasks 5-6.
+class PrintJobItem(TimeStampedModel):
+    job        = models.ForeignKey(PrintJob, on_delete=models.CASCADE, related_name='items')
+    variant    = models.ForeignKey(
+        ServiceVariant, on_delete=models.PROTECT, related_name='print_job_items'
+    )
+    quantity   = models.PositiveIntegerField()
+    unit_price = models.DecimalField(max_digits=10, decimal_places=2)
+    line_total = models.DecimalField(max_digits=10, decimal_places=2)
+
+    def save(self, *args, **kwargs):
+        self.line_total = self.unit_price * self.quantity
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.quantity}x {self.variant} @ ₱{self.unit_price}"
+
+
+# PrintFile added in Task 6.

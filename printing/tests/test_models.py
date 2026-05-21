@@ -1,7 +1,7 @@
 from decimal import Decimal
 from django.test import TestCase
 from core.models import Customer, Transaction
-from printing.models import Service, ServiceVariant, PricingTier, PrintJob
+from printing.models import Service, ServiceVariant, PricingTier, PrintJob, PrintJobItem
 
 
 class ServiceModelTest(TestCase):
@@ -203,3 +203,84 @@ class PrintJobModelTest(TestCase):
                 transaction=self.txn,
                 customer=self.customer,
             )
+
+
+class PrintJobItemModelTest(TestCase):
+    def setUp(self):
+        self.customer = Customer.objects.create(name='Maria Santos', phone='09172222222')
+        self.txn = Transaction.objects.create(
+            business=Transaction.Business.PRINTING,
+            subtotal=Decimal('300.00'),
+            tax_amount=Decimal('0.00'),
+            total=Decimal('300.00'),
+        )
+        self.service = Service.objects.create(
+            name='Paper Printing',
+            category=Service.Category.PAPER_PRINTING,
+            unit=Service.Unit.PER_PAGE,
+        )
+        self.variant = ServiceVariant.objects.create(
+            service=self.service,
+            label='A4 - Color',
+            unit_price=Decimal('5.00'),
+        )
+        self.job = PrintJob.objects.create(
+            transaction=self.txn,
+            customer=self.customer,
+        )
+
+    def test_create_line_item(self):
+        item = PrintJobItem.objects.create(
+            job=self.job,
+            variant=self.variant,
+            quantity=10,
+            unit_price=Decimal('5.00'),
+            line_total=Decimal('0.00'),  # overwritten by save()
+        )
+        self.assertEqual(item.line_total, Decimal('50.00'))  # 5 * 10
+        self.assertIsNotNone(item.created_at)
+
+    def test_line_total_auto_computed_on_save(self):
+        item = PrintJobItem.objects.create(
+            job=self.job,
+            variant=self.variant,
+            quantity=3,
+            unit_price=Decimal('7.00'),
+            line_total=Decimal('0.00'),
+        )
+        self.assertEqual(item.line_total, Decimal('21.00'))  # 7 * 3
+
+    def test_unit_price_is_snapshotted(self):
+        """Changing variant.unit_price does not retroactively change line items."""
+        item = PrintJobItem.objects.create(
+            job=self.job,
+            variant=self.variant,
+            quantity=1,
+            unit_price=Decimal('5.00'),
+            line_total=Decimal('0.00'),
+        )
+        self.variant.unit_price = Decimal('99.00')
+        self.variant.save()
+        item.refresh_from_db()
+        self.assertEqual(item.unit_price, Decimal('5.00'))
+
+    def test_str_contains_variant_label(self):
+        item = PrintJobItem.objects.create(
+            job=self.job,
+            variant=self.variant,
+            quantity=2,
+            unit_price=Decimal('5.00'),
+            line_total=Decimal('0.00'),
+        )
+        self.assertIn('A4 - Color', str(item))
+
+    def test_has_timestamps(self):
+        item = PrintJobItem.objects.create(
+            job=self.job,
+            variant=self.variant,
+            quantity=1,
+            unit_price=Decimal('5.00'),
+            line_total=Decimal('0.00'),
+        )
+        self.assertIsNotNone(item.created_at)
+        self.assertIsNotNone(item.updated_at)
