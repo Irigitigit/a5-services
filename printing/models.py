@@ -1,4 +1,5 @@
 from django.db import models
+from django.core.validators import MinValueValidator
 from core.models import TimeStampedModel, Customer, Transaction
 
 
@@ -110,12 +111,17 @@ class PrintJobItem(TimeStampedModel):
     variant    = models.ForeignKey(
         ServiceVariant, on_delete=models.PROTECT, related_name='print_job_items'
     )
-    quantity   = models.PositiveIntegerField()
+    quantity   = models.PositiveIntegerField(validators=[MinValueValidator(1)])
     unit_price = models.DecimalField(max_digits=10, decimal_places=2)
     line_total = models.DecimalField(max_digits=10, decimal_places=2)
 
+    class Meta:
+        ordering = ['id']
+
     def save(self, *args, **kwargs):
         self.line_total = self.unit_price * self.quantity
+        if 'update_fields' in kwargs and 'line_total' not in kwargs['update_fields']:
+            kwargs['update_fields'] = list(kwargs['update_fields']) + ['line_total']
         super().save(*args, **kwargs)
 
     def __str__(self):

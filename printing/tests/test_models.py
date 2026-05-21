@@ -284,3 +284,15 @@ class PrintJobItemModelTest(TestCase):
         )
         self.assertIsNotNone(item.created_at)
         self.assertIsNotNone(item.updated_at)
+
+    def test_quantity_must_be_at_least_one(self):
+        from django.core.exceptions import ValidationError
+        item = PrintJobItem(
+            job=self.job,
+            variant=self.variant,
+            quantity=0,
+            unit_price=Decimal('5.00'),
+            line_total=Decimal('0.00'),
+        )
+        with self.assertRaises(ValidationError):
+            item.full_clean()
