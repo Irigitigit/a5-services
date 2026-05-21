@@ -1,0 +1,78 @@
+{% extends 'core/base.html' %}
+{% block title %}Sales Report{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Sales Report</h1>
+    <a href="?date_from={{ date_from }}&date_to={{ date_to }}&export=csv"
+       class="bg-green-600 hover:bg-green-700 text-white text-sm font-medium px-4 py-2 rounded">
+        Export CSV
+    </a>
+</div>
+
+<form method="get" class="bg-white rounded-lg shadow-sm p-4 mb-6 flex flex-wrap gap-4 items-end">
+    <div>
+        <label class="block text-xs text-gray-500 mb-1">From</label>
+        <input type="date" name="date_from" value="{{ date_from }}"
+               class="border border-gray-300 rounded px-3 py-2 text-sm">
+    </div>
+    <div>
+        <label class="block text-xs text-gray-500 mb-1">To</label>
+        <input type="date" name="date_to" value="{{ date_to }}"
+               class="border border-gray-300 rounded px-3 py-2 text-sm">
+    </div>
+    <button type="submit"
+            class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded">
+        Filter
+    </button>
+</form>
+
+<div class="grid grid-cols-3 gap-4 mb-6">
+    <div class="bg-white rounded-lg shadow-sm p-4">
+        <p class="text-xs text-gray-500 uppercase tracking-wide">Combined Total</p>
+        <p class="text-2xl font-bold text-gray-900 mt-1">&#8369;{{ data.combined_total|floatformat:2 }}</p>
+    </div>
+    <div class="bg-white rounded-lg shadow-sm p-4">
+        <p class="text-xs text-gray-500 uppercase tracking-wide">Rental</p>
+        <p class="text-2xl font-bold text-blue-600 mt-1">&#8369;{{ data.rental_total|floatformat:2 }}</p>
+    </div>
+    <div class="bg-white rounded-lg shadow-sm p-4">
+        <p class="text-xs text-gray-500 uppercase tracking-wide">Printing</p>
+        <p class="text-2xl font-bold text-green-600 mt-1">&#8369;{{ data.printing_total|floatformat:2 }}</p>
+    </div>
+</div>
+
+<div class="bg-white rounded-lg shadow-sm overflow-hidden">
+    <table class="w-full text-sm">
+        <thead class="bg-gray-50 border-b">
+            <tr>
+                <th class="text-left px-4 py-3 text-gray-600 font-medium">Date</th>
+                <th class="text-left px-4 py-3 text-gray-600 font-medium">ID</th>
+                <th class="text-left px-4 py-3 text-gray-600 font-medium">Business</th>
+                <th class="text-left px-4 py-3 text-gray-600 font-medium">Customer</th>
+                <th class="text-left px-4 py-3 text-gray-600 font-medium">Staff</th>
+                <th class="text-right px-4 py-3 text-gray-600 font-medium">Total</th>
+                <th class="text-left px-4 py-3 text-gray-600 font-medium">Status</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            {% for txn in data.transactions %}
+            <tr class="hover:bg-gray-50">
+                <td class="px-4 py-3 text-gray-500">{{ txn.created_at|date:"M j, Y" }}</td>
+                <td class="px-4 py-3">TXN-{{ txn.pk }}</td>
+                <td class="px-4 py-3">{{ txn.get_business_display }}</td>
+                <td class="px-4 py-3">{{ txn.customer.name|default:"—" }}</td>
+                <td class="px-4 py-3">{{ txn.staff.username|default:"—" }}</td>
+                <td class="px-4 py-3 text-right font-medium">&#8369;{{ txn.total|floatformat:2 }}</td>
+                <td class="px-4 py-3">{{ txn.get_status_display }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="px-4 py-8 text-center text-gray-400">
+                    No transactions in this date range.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

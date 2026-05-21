@@ -1,3 +1,4 @@
+import csv
 from datetime import date, timedelta
 from functools import wraps
 
@@ -52,29 +53,110 @@ def dashboard(request):
     return render(request, 'core/dashboard.html', {'stats': stats})
 
 
-# Report views added in Tasks 3–7.
-# Placeholder stubs so URLs resolve during development:
-
 @admin_required
 def report_sales(request):
-    return HttpResponse('Sales report — coming in Task 3')
+    date_from, date_to = _parse_date_range(request)
+    data = reports.get_sales_report(date_from, date_to)
+    if request.GET.get('export') == 'csv':
+        response = HttpResponse(content_type='text/csv')
+        response['Content-Disposition'] = 'attachment; filename="sales_report.csv"'
+        w = csv.writer(response)
+        w.writerow(['Date', 'ID', 'Business', 'Customer', 'Staff', 'Total', 'Status'])
+        for txn in data['transactions']:
+            w.writerow([
+                txn.created_at.date(),
+                txn.pk,
+                txn.get_business_display(),
+                txn.customer.name if txn.customer else '',
+                txn.staff.username if txn.staff else '',
+                txn.total,
+                txn.get_status_display(),
+            ])
+        return response
+    return render(request, 'core/reports/sales.html', {
+        'data': data, 'date_from': date_from, 'date_to': date_to,
+    })
 
 
 @admin_required
 def report_products(request):
-    return HttpResponse('Products report — coming in Task 4')
+    date_from, date_to = _parse_date_range(request)
+    data = reports.get_product_breakdown(date_from, date_to)
+    if request.GET.get('export') == 'csv':
+        response = HttpResponse(content_type='text/csv')
+        response['Content-Disposition'] = 'attachment; filename="product_breakdown.csv"'
+        w = csv.writer(response)
+        w.writerow(['Type', 'Product', 'Units', 'Revenue'])
+        for row in data['top_print_variants']:
+            w.writerow(['Printing', row['variant__label'], row['units'], row['revenue']])
+        for row in data['top_tent_types']:
+            w.writerow(['Rental', row['tent_type__name'], row['units'], row['revenue']])
+        return response
+    return render(request, 'core/reports/products.html', {
+        'data': data, 'date_from': date_from, 'date_to': date_to,
+    })
 
 
 @admin_required
 def report_staff(request):
-    return HttpResponse('Staff report — coming in Task 5')
+    date_from, date_to = _parse_date_range(request)
+    rows = reports.get_staff_sales(date_from, date_to)
+    if request.GET.get('export') == 'csv':
+        response = HttpResponse(content_type='text/csv')
+        response['Content-Disposition'] = 'attachment; filename="staff_sales.csv"'
+        w = csv.writer(response)
+        w.writerow(['Username', 'First Name', 'Last Name', 'Transactions', 'Total'])
+        for row in rows:
+            w.writerow([
+                row['staff__username'] or '(no staff)',
+                row['staff__first_name'] or '',
+                row['staff__last_name'] or '',
+                row['count'],
+                row['total'],
+            ])
+        return response
+    return render(request, 'core/reports/staff.html', {
+        'rows': rows, 'date_from': date_from, 'date_to': date_to,
+    })
 
 
 @admin_required
 def report_balances(request):
-    return HttpResponse('Balances report — coming in Task 6')
+    data = reports.get_outstanding_balances()
+    if request.GET.get('export') == 'csv':
+        response = HttpResponse(content_type='text/csv')
+        response['Content-Disposition'] = 'attachment; filename="outstanding_balances.csv"'
+        w = csv.writer(response)
+        w.writerow(['Date', 'ID', 'Business', 'Customer', 'Total', 'Paid', 'Balance Due'])
+        for txn in data['transactions']:
+            w.writerow([
+                txn.created_at.date(),
+                txn.pk,
+                txn.get_business_display(),
+                txn.customer.name if txn.customer else '',
+                txn.total,
+                txn.amount_paid,
+                txn.balance_due,
+            ])
+        return response
+    return render(request, 'core/reports/balances.html', {'data': data})
 
 
 @admin_required
 def report_tents(request):
-    return HttpResponse('Tents report — coming in Task 7')
+    data = reports.get_tents_status()
+    if request.GET.get('export') == 'csv':
+        response = HttpResponse(content_type='text/csv')
+        response['Content-Disposition'] = 'attachment; filename="tents_status.csv"'
+        w = csv.writer(response)
+        w.writerow(['Order ID', 'Customer', 'Date Out', 'Date Due', 'Status'])
+        for order in data['orders']:
+            w.writerow([
+                order.pk,
+                order.customer.name,
+                order.date_out,
+                order.date_due,
+                order.get_status_display(),
+            ])
+        return response
+    return render(request, 'core/reports/tents.html', {'data': data})

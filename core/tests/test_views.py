@@ -1,5 +1,6 @@
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from core.models import User
 
@@ -48,3 +49,154 @@ class DashboardViewTest(TestCase):
         for key in ('today_total', 'rental_total', 'printing_total',
                     'pending_jobs', 'tents_out', 'recent_activity'):
             self.assertIn(key, stats, msg=f"stats missing key: {key}")
+
+
+class SalesReportViewTest(TestCase):
+    def setUp(self):
+        self.admin = _make_admin()
+        self.staff = _make_staff()
+        self.url = reverse('core:report_sales')
+
+    def test_redirect_if_not_logged_in(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(response, f'/accounts/login/?next={self.url}')
+
+    def test_staff_gets_403(self):
+        self.client.login(username='staff_user', password='pass123')
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 403)
+
+    def test_admin_can_view(self):
+        self.client.login(username='admin_user', password='pass123')
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'core/reports/sales.html')
+
+    def test_csv_export_returns_csv_content_type(self):
+        self.client.login(username='admin_user', password='pass123')
+        today = timezone.now().date().isoformat()
+        response = self.client.get(f'{self.url}?export=csv&date_from={today}&date_to={today}')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('text/csv', response['Content-Type'])
+
+    def test_csv_has_header_row(self):
+        self.client.login(username='admin_user', password='pass123')
+        today = timezone.now().date().isoformat()
+        response = self.client.get(f'{self.url}?export=csv&date_from={today}&date_to={today}')
+        content = response.content.decode('utf-8')
+        self.assertIn('Date', content)
+        self.assertIn('Total', content)
+
+
+class ProductBreakdownViewTest(TestCase):
+    def setUp(self):
+        self.admin = _make_admin()
+        self.staff = _make_staff()
+        self.url = reverse('core:report_products')
+
+    def test_redirect_if_not_logged_in(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(response, f'/accounts/login/?next={self.url}')
+
+    def test_staff_gets_403(self):
+        self.client.login(username='staff_user', password='pass123')
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 403)
+
+    def test_admin_can_view(self):
+        self.client.login(username='admin_user', password='pass123')
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'core/reports/products.html')
+
+    def test_csv_export_returns_csv_content_type(self):
+        self.client.login(username='admin_user', password='pass123')
+        today = timezone.now().date().isoformat()
+        response = self.client.get(f'{self.url}?export=csv&date_from={today}&date_to={today}')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('text/csv', response['Content-Type'])
+
+
+class StaffSalesViewTest(TestCase):
+    def setUp(self):
+        self.admin = _make_admin()
+        self.staff = _make_staff()
+        self.url = reverse('core:report_staff')
+
+    def test_redirect_if_not_logged_in(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(response, f'/accounts/login/?next={self.url}')
+
+    def test_staff_gets_403(self):
+        self.client.login(username='staff_user', password='pass123')
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 403)
+
+    def test_admin_can_view(self):
+        self.client.login(username='admin_user', password='pass123')
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'core/reports/staff.html')
+
+    def test_csv_export_returns_csv_content_type(self):
+        self.client.login(username='admin_user', password='pass123')
+        today = timezone.now().date().isoformat()
+        response = self.client.get(f'{self.url}?export=csv&date_from={today}&date_to={today}')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('text/csv', response['Content-Type'])
+
+
+class BalancesViewTest(TestCase):
+    def setUp(self):
+        self.admin = _make_admin()
+        self.staff = _make_staff()
+        self.url = reverse('core:report_balances')
+
+    def test_redirect_if_not_logged_in(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(response, f'/accounts/login/?next={self.url}')
+
+    def test_staff_gets_403(self):
+        self.client.login(username='staff_user', password='pass123')
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 403)
+
+    def test_admin_can_view(self):
+        self.client.login(username='admin_user', password='pass123')
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'core/reports/balances.html')
+
+    def test_csv_export_returns_csv_content_type(self):
+        self.client.login(username='admin_user', password='pass123')
+        response = self.client.get(f'{self.url}?export=csv')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('text/csv', response['Content-Type'])
+
+
+class TentsViewTest(TestCase):
+    def setUp(self):
+        self.admin = _make_admin()
+        self.staff = _make_staff()
+        self.url = reverse('core:report_tents')
+
+    def test_redirect_if_not_logged_in(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(response, f'/accounts/login/?next={self.url}')
+
+    def test_staff_gets_403(self):
+        self.client.login(username='staff_user', password='pass123')
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 403)
+
+    def test_admin_can_view(self):
+        self.client.login(username='admin_user', password='pass123')
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'core/reports/tents.html')
+
+    def test_csv_export_returns_csv_content_type(self):
+        self.client.login(username='admin_user', password='pass123')
+        response = self.client.get(f'{self.url}?export=csv')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('text/csv', response['Content-Type'])
