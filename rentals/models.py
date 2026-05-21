@@ -81,5 +81,24 @@ class RentalOrder(TimeStampedModel):
         return f"RentalOrder #{self.pk} — {self.customer} ({self.get_status_display()})"
 
 
-# RentalLineItem and CustomTentSale will be added in Tasks 3-4.
-# TentType.available_units() references them — safe because they resolve at call time.
+class RentalLineItem(TimeStampedModel):
+    order      = models.ForeignKey(
+        RentalOrder, on_delete=models.CASCADE, related_name='line_items'
+    )
+    tent_type  = models.ForeignKey(
+        TentType, on_delete=models.PROTECT, related_name='rental_line_items'
+    )
+    quantity   = models.PositiveSmallIntegerField()
+    daily_rate = models.DecimalField(max_digits=10, decimal_places=2)
+    days       = models.PositiveSmallIntegerField()
+    line_total = models.DecimalField(max_digits=10, decimal_places=2)
+
+    def save(self, *args, **kwargs):
+        self.line_total = self.daily_rate * self.days * self.quantity
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.quantity}x {self.tent_type} x {self.days}d @ ₱{self.daily_rate}/day"
+
+
+# CustomTentSale will be added in Task 4.

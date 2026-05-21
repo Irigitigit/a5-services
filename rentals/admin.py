@@ -1,5 +1,12 @@
 from django.contrib import admin
-from .models import TentType, RentalOrder
+from .models import TentType, RentalOrder, RentalLineItem
+
+
+class RentalLineItemInline(admin.TabularInline):
+    model           = RentalLineItem
+    extra           = 1
+    readonly_fields = ('line_total', 'created_at', 'updated_at')
+    fields          = ('tent_type', 'quantity', 'daily_rate', 'days', 'line_total')
 
 
 @admin.register(TentType)
@@ -15,4 +22,4 @@ class RentalOrderAdmin(admin.ModelAdmin):
     list_filter     = ('status', 'date_out')
     search_fields   = ('customer__name',)
     readonly_fields = ('transaction', 'created_at', 'updated_at')
-    # RentalLineItemInline added in Task 3
+    inlines         = [RentalLineItemInline]
