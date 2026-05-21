@@ -132,3 +132,22 @@ class RentalOrderModelTest(TestCase):
         choices = [c.value for c in RentalOrder.Status]
         for expected in ('reserved', 'out', 'returned', 'closed', 'overdue'):
             self.assertIn(expected, choices)
+
+    def test_is_overdue_true_when_status_is_overdue(self):
+        yesterday = timezone.now().date() - timedelta(days=1)
+        order = RentalOrder.objects.create(
+            transaction=self.txn, customer=self.customer,
+            date_out=yesterday - timedelta(days=3),
+            date_due=yesterday,
+            deposit_amount=Decimal('1000.00'),
+            status=RentalOrder.Status.OVERDUE,
+        )
+        self.assertTrue(order.is_overdue)
+
+    def test_clean_allows_same_day_rental(self):
+        order = RentalOrder(
+            transaction=self.txn, customer=self.customer,
+            date_out=date(2026, 6, 1), date_due=date(2026, 6, 1),
+            deposit_amount=Decimal('1000.00'),
+        )
+        order.clean()  # should not raise

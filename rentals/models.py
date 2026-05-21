@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Sum
 from django.utils import timezone
@@ -69,11 +70,10 @@ class RentalOrder(TimeStampedModel):
         """True when date_due has passed and the order is still in an active status."""
         return (
             self.date_due < timezone.now().date()
-            and self.status in (self.Status.RESERVED, self.Status.OUT)
+            and self.status in (self.Status.RESERVED, self.Status.OUT, self.Status.OVERDUE)
         )
 
     def clean(self):
-        from django.core.exceptions import ValidationError
         if self.date_out and self.date_due and self.date_due < self.date_out:
             raise ValidationError({'date_due': 'Return date must be on or after the date out.'})
 
