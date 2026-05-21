@@ -101,4 +101,23 @@ class RentalLineItem(TimeStampedModel):
         return f"{self.quantity}x {self.tent_type} x {self.days}d @ ₱{self.daily_rate}/day"
 
 
-# CustomTentSale will be added in Task 4.
+class CustomTentSale(TimeStampedModel):
+    class Status(models.TextChoices):
+        IN_PROGRESS = 'in_progress', 'In Progress'
+        COMPLETED   = 'completed',   'Completed'
+        HANDED_OVER = 'handed_over', 'Handed Over'
+
+    transaction  = models.OneToOneField(
+        Transaction, on_delete=models.PROTECT, related_name='custom_tent_sale'
+    )
+    customer     = models.ForeignKey(
+        Customer, on_delete=models.PROTECT, related_name='custom_tent_sales'
+    )
+    specs        = models.TextField()
+    agreed_price = models.DecimalField(max_digits=10, decimal_places=2)
+    status       = models.CharField(
+        max_length=15, choices=Status.choices, default=Status.IN_PROGRESS
+    )
+
+    def __str__(self):
+        return f"CustomSale #{self.pk} — {self.customer} ({self.get_status_display()})"

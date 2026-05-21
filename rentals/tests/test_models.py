@@ -3,7 +3,7 @@ from datetime import date, timedelta
 from django.test import TestCase
 from django.utils import timezone
 from core.models import Customer, Transaction
-from rentals.models import TentType, RentalOrder, RentalLineItem
+from rentals.models import TentType, RentalOrder, RentalLineItem, CustomTentSale
 
 
 class TentTypeModelTest(TestCase):
@@ -277,3 +277,52 @@ class TentTypeAvailabilityTest(TestCase):
     def test_fully_booked_returns_zero(self):
         self._make_order(date(2026, 6, 1), date(2026, 6, 10), quantity=5)
         self.assertEqual(self.tent_type.available_units(date(2026, 6, 5), date(2026, 6, 8)), 0)
+
+
+class CustomTentSaleModelTest(TestCase):
+    def setUp(self):
+        self.customer = Customer.objects.create(name='Ana Reyes', phone='09173333333')
+        self.txn = Transaction.objects.create(
+            business=Transaction.Business.RENTAL,
+            subtotal=Decimal('15000.00'),
+            tax_amount=Decimal('0.00'),
+            total=Decimal('15000.00'),
+        )
+
+    def test_create_custom_sale(self):
+        sale = CustomTentSale.objects.create(
+            transaction=self.txn,
+            customer=self.customer,
+            specs='10x10m white wedding tent, custom logo embroidery',
+            agreed_price=Decimal('15000.00'),
+        )
+        self.assertEqual(sale.status, CustomTentSale.Status.IN_PROGRESS)
+        self.assertIsNotNone(sale.created_at)
+
+    def test_str_includes_customer_and_status(self):
+        sale = CustomTentSale.objects.create(
+            transaction=self.txn, customer=self.customer,
+            specs='Party tent', agreed_price=Decimal('8000.00'),
+        )
+        self.assertIn('Ana', str(sale))
+        self.assertIn('In Progress', str(sale))
+
+    def test_agreed_price_is_decimal(self):
+        sale = CustomTentSale.objects.create(
+            transaction=self.txn, customer=self.customer,
+            specs='Small tent', agreed_price=Decimal('5000.00'),
+        )
+        self.assertIsInstance(sale.agreed_price, Decimal)
+
+    def test_all_status_choices(self):
+        choices = [c.value for c in CustomTentSale.Status]
+        for expected in ('in_progress', 'completed', 'handed_over'):
+            self.assertIn(expected, choices)
+
+    def test_has_timestamps(self):
+        sale = CustomTentSale.objects.create(
+            transaction=self.txn, customer=self.customer,
+            specs='Test tent', agreed_price=Decimal('1000.00'),
+        )
+        self.assertIsNotNone(sale.created_at)
+        self.assertIsNotNone(sale.updated_at)
