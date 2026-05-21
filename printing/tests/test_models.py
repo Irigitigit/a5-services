@@ -1,7 +1,7 @@
 from decimal import Decimal
 from django.test import TestCase
 from core.models import Customer, Transaction
-from printing.models import Service, ServiceVariant, PricingTier, PrintJob, PrintJobItem
+from printing.models import Service, ServiceVariant, PricingTier, PrintJob, PrintJobItem, PrintFile
 
 
 class ServiceModelTest(TestCase):
@@ -296,3 +296,36 @@ class PrintJobItemModelTest(TestCase):
         )
         with self.assertRaises(ValidationError):
             item.full_clean()
+
+
+class PrintFileModelTest(TestCase):
+    def setUp(self):
+        self.customer = Customer.objects.create(name='Pedro Cruz', phone='09173333333')
+        self.txn = Transaction.objects.create(
+            business=Transaction.Business.PRINTING,
+            subtotal=Decimal('100.00'),
+            tax_amount=Decimal('0.00'),
+            total=Decimal('100.00'),
+        )
+        self.job = PrintJob.objects.create(
+            transaction=self.txn,
+            customer=self.customer,
+        )
+
+    def test_create_print_file(self):
+        pf = PrintFile.objects.create(
+            job=self.job,
+            file='print_files/test.pdf',
+            original_name='test.pdf',
+        )
+        self.assertIsNotNone(pf.uploaded_at)
+        # PrintFile has no created_at — only uploaded_at
+        self.assertFalse(hasattr(pf, 'created_at'))
+
+    def test_str_is_original_name(self):
+        pf = PrintFile.objects.create(
+            job=self.job,
+            file='print_files/brochure.pdf',
+            original_name='brochure.pdf',
+        )
+        self.assertEqual(str(pf), 'brochure.pdf')

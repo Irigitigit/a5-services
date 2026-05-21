@@ -128,4 +128,11 @@ class PrintJobItem(TimeStampedModel):
         return f"{self.quantity}x {self.variant} @ ₱{self.unit_price}"
 
 
-# PrintFile added in Task 6.
+class PrintFile(models.Model):
+    job           = models.ForeignKey(PrintJob, on_delete=models.CASCADE, related_name='files')
+    file          = models.FileField(upload_to='print_files/')
+    original_name = models.CharField(max_length=255)
+    uploaded_at   = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.original_name
