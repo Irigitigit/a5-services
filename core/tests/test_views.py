@@ -39,3 +39,12 @@ class DashboardViewTest(TestCase):
         self.client.login(username='staff_user', password='pass123')
         response = self.client.get(reverse('core:dashboard'))
         self.assertTemplateUsed(response, 'core/dashboard.html')
+
+    def test_dashboard_context_has_stats(self):
+        self.client.login(username='admin_user', password='pass123')
+        response = self.client.get(reverse('core:dashboard'))
+        self.assertIn('stats', response.context)
+        stats = response.context['stats']
+        for key in ('today_total', 'rental_total', 'printing_total',
+                    'pending_jobs', 'tents_out', 'recent_activity'):
+            self.assertIn(key, stats, msg=f"stats missing key: {key}")

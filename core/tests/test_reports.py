@@ -1,11 +1,10 @@
 from decimal import Decimal
-from datetime import date
 from django.test import TestCase
 from django.utils import timezone
 
 from core.models import ActivityLog, Customer, Transaction, User
 from printing.models import PrintJob
-from rentals.models import RentalOrder, TentType
+from rentals.models import RentalOrder
 
 
 def _make_transaction(business='rental', total='100.00', status='paid',
@@ -75,11 +74,6 @@ class DashboardStatsTest(TestCase):
 
     def test_tents_out_count(self):
         from core.reports import get_dashboard_stats
-        tent = TentType.objects.create(
-            name='Frame Tent', total_units=5,
-            default_daily_rate=Decimal('500.00'),
-            default_deposit=Decimal('1000.00'),
-        )
         t1 = _make_transaction(business='rental', total='500.00')
         t2 = _make_transaction(business='rental', total='500.00')
         t3 = _make_transaction(business='rental', total='500.00')
@@ -107,3 +101,5 @@ class DashboardStatsTest(TestCase):
             ActivityLog.objects.create(action=f'action_{i}')
         stats = get_dashboard_stats(self.today)
         self.assertEqual(len(stats['recent_activity']), 10)
+        # Most recent 10: action_5 through action_14; ordering is -pk so first is action_14
+        self.assertEqual(stats['recent_activity'][0].action, 'action_14')

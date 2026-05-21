@@ -6,15 +6,15 @@
 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
     <div class="bg-white rounded-lg shadow-sm p-4">
         <p class="text-xs text-gray-500 uppercase tracking-wide">Today's Sales</p>
-        <p class="text-2xl font-bold text-gray-900 mt-1">₱{{ stats.today_total }}</p>
+        <p class="text-2xl font-bold text-gray-900 mt-1">₱{{ stats.today_total|floatformat:2 }}</p>
     </div>
     <div class="bg-white rounded-lg shadow-sm p-4">
         <p class="text-xs text-gray-500 uppercase tracking-wide">Rental Sales</p>
-        <p class="text-2xl font-bold text-blue-600 mt-1">₱{{ stats.rental_total }}</p>
+        <p class="text-2xl font-bold text-blue-600 mt-1">₱{{ stats.rental_total|floatformat:2 }}</p>
     </div>
     <div class="bg-white rounded-lg shadow-sm p-4">
         <p class="text-xs text-gray-500 uppercase tracking-wide">Printing Sales</p>
-        <p class="text-2xl font-bold text-green-600 mt-1">₱{{ stats.printing_total }}</p>
+        <p class="text-2xl font-bold text-green-600 mt-1">₱{{ stats.printing_total|floatformat:2 }}</p>
     </div>
     <div class="bg-white rounded-lg shadow-sm p-4">
         <p class="text-xs text-gray-500 uppercase tracking-wide">Pending Jobs</p>
