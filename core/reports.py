@@ -173,16 +173,19 @@ def get_outstanding_balances():
 def get_tents_status():
     """Active (out/overdue) rental orders sorted by date_due ascending.
 
+    Materialises the queryset to a list so overdue_count is computed in Python
+    rather than issuing a second DB query.
+
     Returns a dict with:
-        orders        (queryset — customer and line_items prefetched)
+        orders        (list — customer and line_items prefetched)
         overdue_count (int)
     """
-    orders = (
+    orders = list(
         RentalOrder.objects
         .filter(status__in=[RentalOrder.Status.OUT, RentalOrder.Status.OVERDUE])
         .select_related('customer', 'transaction')
         .prefetch_related('line_items__tent_type')
         .order_by('date_due')
     )
-    overdue_count = orders.filter(status=RentalOrder.Status.OVERDUE).count()
+    overdue_count = sum(1 for o in orders if o.status == RentalOrder.Status.OVERDUE)
     return {'orders': orders, 'overdue_count': overdue_count}

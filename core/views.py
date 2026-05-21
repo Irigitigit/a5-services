@@ -33,6 +33,7 @@ def _parse_date_range(request, default_days=30):
 
     Defaults to the last `default_days` days ending today.
     Invalid / missing values fall back to the defaults silently.
+    If date_from > date_to, the two are swapped automatically.
     """
     today = timezone.now().date()
     try:
@@ -43,6 +44,8 @@ def _parse_date_range(request, default_days=30):
         date_from = date.fromisoformat(request.GET.get('date_from', ''))
     except ValueError:
         date_from = date_to - timedelta(days=default_days - 1)
+    if date_from > date_to:
+        date_from, date_to = date_to, date_from
     return date_from, date_to
 
 
