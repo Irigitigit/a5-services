@@ -98,6 +98,9 @@ class PrintJob(TimeStampedModel):
     )
     notes       = models.TextField(blank=True)
 
+    class Meta:
+        ordering = ['-created_at']
+
     def __str__(self):
         return f"PrintJob #{self.pk} — {self.customer} ({self.get_status_display()})"
 

@@ -35,7 +35,7 @@ class ServiceVariantAdmin(admin.ModelAdmin):
 
 @admin.register(PrintJob)
 class PrintJobAdmin(admin.ModelAdmin):
-    list_display    = ('__str__', 'customer', 'status', 'created_at')
+    list_display    = ('__str__', 'customer', 'transaction', 'status', 'created_at')
     list_filter     = ('status',)
     search_fields   = ('customer__name',)
     readonly_fields = ('transaction', 'created_at', 'updated_at')

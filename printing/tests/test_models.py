@@ -190,3 +190,16 @@ class PrintJobModelTest(TestCase):
             notes='Rush order',
         )
         self.assertEqual(job.notes, 'Rush order')
+
+    def test_transaction_is_unique_per_job(self):
+        """Two PrintJobs cannot share the same Transaction (OneToOne constraint)."""
+        from django.db import IntegrityError
+        PrintJob.objects.create(
+            transaction=self.txn,
+            customer=self.customer,
+        )
+        with self.assertRaises(IntegrityError):
+            PrintJob.objects.create(
+                transaction=self.txn,
+                customer=self.customer,
+            )
