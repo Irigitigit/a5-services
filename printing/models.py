@@ -38,30 +38,20 @@ class ServiceVariant(TimeStampedModel):
     service    = models.ForeignKey(Service, on_delete=models.PROTECT, related_name='variants')
     label      = models.CharField(max_length=200)
     size       = models.CharField(max_length=20, blank=True, null=True)
-    color_mode = models.CharField(max_length=5, choices=ColorMode.choices, blank=True, null=True)
-    sided      = models.CharField(max_length=6, choices=Sided.choices, blank=True, null=True)
+    color_mode = models.CharField(max_length=20, choices=ColorMode.choices, blank=True, null=True)
+    sided      = models.CharField(max_length=20, choices=Sided.choices, blank=True, null=True)
     unit_price = models.DecimalField(max_digits=10, decimal_places=2)
     is_active  = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['label']
 
     def __str__(self):
         return self.label
 
     def get_unit_price(self, quantity):
-        """Return unit price for a given quantity, applying the best matching tier if any.
-
-        PricingTier is defined later in this module; resolves at call time — no circular import.
-        Falls back to base unit_price when PricingTier has not yet been defined (Tasks 1-2).
-        """
-        try:
-            tier = (
-                PricingTier.objects
-                .filter(variant=self, min_qty__lte=quantity)
-                .order_by('-min_qty')
-                .first()
-            )
-        except NameError:
-            tier = None
-        return tier.unit_price if tier else self.unit_price
+        """Return unit price for quantity. PricingTier bulk-discount logic added in Task 3."""
+        return self.unit_price
 
 
 # PricingTier, PrintJob, PrintJobItem, PrintFile added in Tasks 3-6.
