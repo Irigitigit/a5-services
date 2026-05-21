@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Service, ServiceVariant, PricingTier
+from .models import Service, ServiceVariant, PricingTier, PrintJob
 
 
 class PricingTierInline(admin.TabularInline):
@@ -31,3 +31,12 @@ class ServiceVariantAdmin(admin.ModelAdmin):
     search_fields   = ('label', 'service__name')
     readonly_fields = ('created_at', 'updated_at')
     inlines         = [PricingTierInline]
+
+
+@admin.register(PrintJob)
+class PrintJobAdmin(admin.ModelAdmin):
+    list_display    = ('__str__', 'customer', 'status', 'created_at')
+    list_filter     = ('status',)
+    search_fields   = ('customer__name',)
+    readonly_fields = ('transaction', 'created_at', 'updated_at')
+    # PrintJobItemInline and PrintFileInline added in Tasks 5 & 6

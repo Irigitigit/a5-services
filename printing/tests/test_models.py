@@ -1,6 +1,7 @@
 from decimal import Decimal
 from django.test import TestCase
-from printing.models import Service, ServiceVariant, PricingTier
+from core.models import Customer, Transaction
+from printing.models import Service, ServiceVariant, PricingTier, PrintJob
 
 
 class ServiceModelTest(TestCase):
@@ -147,3 +148,45 @@ class PricingTierModelTest(TestCase):
         s = str(tier)
         self.assertIn('Sticker Sheet', s)
         self.assertIn('10', s)
+
+
+class PrintJobModelTest(TestCase):
+    def setUp(self):
+        self.customer = Customer.objects.create(name='Juan dela Cruz', phone='09171234567')
+        self.txn = Transaction.objects.create(
+            business=Transaction.Business.PRINTING,
+            subtotal=Decimal('500.00'),
+            tax_amount=Decimal('0.00'),
+            total=Decimal('500.00'),
+        )
+
+    def test_create_print_job(self):
+        job = PrintJob.objects.create(
+            transaction=self.txn,
+            customer=self.customer,
+        )
+        self.assertEqual(job.status, PrintJob.Status.PENDING)
+        self.assertEqual(job.notes, '')
+        self.assertIsNotNone(job.created_at)
+        self.assertIsNotNone(job.updated_at)
+
+    def test_str_includes_customer_and_status(self):
+        job = PrintJob.objects.create(
+            transaction=self.txn,
+            customer=self.customer,
+        )
+        self.assertIn('Juan', str(job))
+        self.assertIn('Pending', str(job))
+
+    def test_all_status_choices(self):
+        choices = [c.value for c in PrintJob.Status]
+        for expected in ('pending', 'in_progress', 'ready', 'released'):
+            self.assertIn(expected, choices)
+
+    def test_notes_optional(self):
+        job = PrintJob.objects.create(
+            transaction=self.txn,
+            customer=self.customer,
+            notes='Rush order',
+        )
+        self.assertEqual(job.notes, 'Rush order')
