@@ -138,3 +138,24 @@ class Receipt(TimeStampedModel):
 
     def __str__(self):
         return self.receipt_number
+
+
+class ActivityLog(models.Model):
+    """Immutable audit log. Does not inherit TimeStampedModel — no updated_at by design.
+    Log entries are never modified after creation.
+    """
+    user        = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, blank=True, related_name='activity_logs'
+    )
+    action      = models.CharField(max_length=100)
+    target_type = models.CharField(max_length=50, blank=True)
+    target_id   = models.PositiveIntegerField(null=True, blank=True)
+    detail      = models.TextField(blank=True)
+    timestamp   = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-timestamp', '-pk']
+
+    def __str__(self):
+        return f"{self.timestamp:%Y-%m-%d %H:%M} | {self.action}"

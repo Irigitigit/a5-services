@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from .models import User, Customer, Transaction, Payment, Receipt
+from .models import User, Customer, Transaction, Payment, Receipt, ActivityLog
 
 
 @admin.register(User)
@@ -41,3 +41,14 @@ class ReceiptAdmin(admin.ModelAdmin):
     list_display    = ('receipt_number', 'transaction', 'issued_at', 'emailed')
     readonly_fields = ('receipt_number', 'issued_at', 'created_at', 'updated_at')
     list_filter     = ('emailed',)
+
+
+@admin.register(ActivityLog)
+class ActivityLogAdmin(admin.ModelAdmin):
+    list_display    = ('timestamp', 'user', 'action', 'target_type', 'target_id')
+    list_filter     = ('action',)
+    readonly_fields = ('user', 'action', 'target_type', 'target_id', 'detail', 'timestamp')
+
+    def has_add_permission(self, request): return False
+    def has_change_permission(self, request, obj=None): return False
+    def has_delete_permission(self, request, obj=None): return False

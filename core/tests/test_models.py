@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from django.test import TestCase
 from django.contrib.auth import get_user_model
-from core.models import Customer, Transaction, Payment, Receipt
+from core.models import Customer, Transaction, Payment, Receipt, ActivityLog
 from core.services import generate_receipt_number
 
 User = get_user_model()
@@ -271,3 +271,54 @@ class ReceiptModelTest(TestCase):
         Receipt.objects.create(transaction=self.txn, receipt_number='2026-000004')
         with self.assertRaises(Exception):
             Receipt.objects.create(transaction=self.txn, receipt_number='2026-000005')
+
+
+class ActivityLogModelTest(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='logger', password='p')
+
+    def test_create_log_entry(self):
+        log = ActivityLog.objects.create(
+            user=self.user,
+            action='void_transaction',
+            target_type='Transaction',
+            target_id=42,
+            detail='Voided by admin',
+        )
+        self.assertEqual(log.action, 'void_transaction')
+        self.assertIsNotNone(log.timestamp)
+
+    def test_log_has_no_updated_at(self):
+        """ActivityLog is immutable — no updated_at field."""
+        self.assertFalse(hasattr(ActivityLog, 'updated_at'))
+
+    def test_ordering_newest_first(self):
+        ActivityLog.objects.create(user=self.user, action='first')
+        ActivityLog.objects.create(user=self.user, action='second')
+        logs = list(ActivityLog.objects.values_list('action', flat=True))
+        self.assertEqual(logs[0], 'second')
+
+    def test_user_nullable(self):
+        """System-generated logs may have no user."""
+        log = ActivityLog.objects.create(action='system_event')
+        self.assertIsNone(log.user)
+
+    def test_str_format(self):
+        log = ActivityLog.objects.create(user=self.user, action='test_action')
+        self.assertIn('test_action', str(log))
+
+    def test_all_optional_fields_blank(self):
+        """Only action is required; all other fields are optional."""
+        log = ActivityLog.objects.create(action='minimal')
+        self.assertEqual(log.target_type, '')
+        self.assertIsNone(log.target_id)
+        self.assertEqual(log.detail, '')
+
+    def test_user_set_null_on_delete(self):
+        """When the referenced user is deleted, log entry is preserved with user=NULL."""
+        temp_user = User.objects.create_user(username='temp', password='p')
+        log = ActivityLog.objects.create(user=temp_user, action='did_something')
+        temp_user.delete()
+        log.refresh_from_db()
+        self.assertIsNone(log.user)
+        self.assertEqual(log.action, 'did_something')
