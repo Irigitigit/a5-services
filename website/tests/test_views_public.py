@@ -4,6 +4,7 @@ from django.urls import reverse
 from core.models import User
 from printing.models import Service, ServiceVariant
 from rentals.models import TentType
+from website.models import Inquiry, InquiryMessage
 
 
 class LandingPageTest(TestCase):
@@ -89,3 +90,58 @@ class ContactThanksTest(TestCase):
     def test_public_access(self):
         response = self.client.get(reverse('website:contact_thanks'))
         self.assertEqual(response.status_code, 200)
+
+
+@override_settings(RATELIMIT_ENABLE=False)
+class InquirySubmitViewTest(TestCase):
+    def setUp(self):
+        self.url = reverse('website:inquiry_submit')
+        self.valid_data = {
+            'name': 'Test Visitor',
+            'phone': '09171234567',
+            'email': 'visitor@test.com',
+            'service_interested': 'rental',
+            'message': 'I need 3 tents for Saturday.',
+        }
+
+    def test_get_redirects_to_contact(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(response, reverse('website:contact'))
+
+    def test_valid_post_creates_inquiry(self):
+        response = self.client.post(self.url, self.valid_data)
+        self.assertRedirects(response, reverse('website:contact_thanks'))
+        self.assertEqual(Inquiry.objects.count(), 1)
+        inq = Inquiry.objects.first()
+        self.assertEqual(inq.name, 'Test Visitor')
+        self.assertEqual(inq.status, Inquiry.Status.NEW)
+
+    def test_valid_post_creates_inquiry_message(self):
+        self.client.post(self.url, self.valid_data)
+        inq = Inquiry.objects.first()
+        self.assertEqual(inq.messages.count(), 1)
+        msg = inq.messages.first()
+        self.assertEqual(msg.sender, InquiryMessage.Sender.CUSTOMER)
+        self.assertIsNone(msg.author)
+        self.assertIn('3 tents', msg.body)
+
+    def test_honeypot_filled_discards_silently(self):
+        data = dict(self.valid_data, website_url='http://spam.com')
+        response = self.client.post(self.url, data)
+        self.assertRedirects(response, reverse('website:contact_thanks'))
+        self.assertEqual(Inquiry.objects.count(), 0)  # no inquiry created
+
+    def test_invalid_form_rerenders_contact(self):
+        bad_data = dict(self.valid_data, name='', phone='')
+        response = self.client.post(self.url, bad_data)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'website/contact.html')
+
+    def test_rate_limit_returns_429(self):
+        from django.core.cache import cache
+        cache.clear()
+        with self.settings(RATELIMIT_ENABLE=True):
+            for _ in range(5):
+                self.client.post(self.url, self.valid_data)
+            response = self.client.post(self.url, self.valid_data)
+            self.assertEqual(response.status_code, 429)
