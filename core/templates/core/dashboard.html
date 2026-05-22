@@ -30,7 +30,7 @@
     <div class="bg-white rounded-lg shadow-sm p-4">
         <p class="text-xs text-gray-500 uppercase tracking-wide">Open Inquiries</p>
         <p class="text-2xl font-bold text-purple-600 mt-1">
-            <a href="/inquiries/?status=new" class="hover:underline">{{ stats.open_inquiries }}</a>
+            <a href="{% url 'website:inquiry_list' %}?status=new" class="hover:underline">{{ stats.open_inquiries }}</a>
         </p>
     </div>
 </div>

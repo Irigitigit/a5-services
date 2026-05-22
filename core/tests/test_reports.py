@@ -35,6 +35,7 @@ class DashboardStatsTest(TestCase):
         self.assertEqual(stats['printing_total'], Decimal('0'))
         self.assertEqual(stats['pending_jobs'], 0)
         self.assertEqual(stats['tents_out'], 0)
+        self.assertEqual(stats['open_inquiries'], 0)
         self.assertEqual(stats['recent_activity'], [])
 
     def test_today_sales_combined(self):

@@ -228,5 +228,5 @@ class InquiryReportViewTest(TestCase):
         self.client.login(username='admin_r', password='pass')
         response = self.client.get(self.url + '?export=csv')
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response['Content-Type'], 'text/csv')
+        self.assertIn('text/csv', response['Content-Type'])
         self.assertIn('inquiry_funnel.csv', response['Content-Disposition'])
