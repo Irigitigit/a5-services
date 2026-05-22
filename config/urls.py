@@ -5,7 +5,9 @@ from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('accounts/', include('django.contrib.auth.urls')),
+    path('accounts/', include('django.contrib.auth.urls')),  # staff login/logout — listed first
+    path('accounts/', include('allauth.urls')),               # social routes — listed second
+    path('', include('website.urls')),
     path('', include('core.urls')),
 ]
 

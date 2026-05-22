@@ -163,3 +163,10 @@ def report_tents(request):
             ])
         return response
     return render(request, 'core/reports/tents.html', {'data': data})
+
+
+@admin_required
+def report_inquiries(request):
+    # Full implementation in Task 10
+    from django.http import HttpResponse
+    return HttpResponse('Coming in Task 10', status=200)

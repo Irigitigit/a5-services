@@ -24,7 +24,7 @@ class DashboardViewTest(TestCase):
 
     def test_redirect_if_not_logged_in(self):
         response = self.client.get(reverse('core:dashboard'))
-        self.assertRedirects(response, '/accounts/login/?next=/')
+        self.assertRedirects(response, '/accounts/login/?next=/dashboard/')
 
     def test_staff_can_view_dashboard(self):
         self.client.login(username='staff_user', password='pass123')
