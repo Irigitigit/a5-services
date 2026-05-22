@@ -1,1 +1,44 @@
-{% extends 'website/base.html' %}{% block content %}my inquiries{% endblock %}
+{% extends 'website/base.html' %}
+{% block title %}My Inquiries{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-gray-900 mb-6">My Inquiries</h1>
+{% if inquiries %}
+<div class="bg-white rounded-lg shadow-sm overflow-hidden">
+    <table class="w-full text-sm">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="text-left p-3 text-gray-600">Service</th>
+                <th class="text-left p-3 text-gray-600">Status</th>
+                <th class="text-left p-3 text-gray-600">Date</th>
+                <th class="p-3"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for inq in inquiries %}
+            <tr class="border-t border-gray-100">
+                <td class="p-3 text-gray-800">{{ inq.get_service_interested_display }}</td>
+                <td class="p-3">
+                    <span class="px-2 py-0.5 rounded text-xs font-medium
+                        {% if inq.status == 'new' %}bg-yellow-100 text-yellow-800
+                        {% elif inq.status == 'contacted' %}bg-blue-100 text-blue-800
+                        {% elif inq.status == 'converted' %}bg-green-100 text-green-800
+                        {% else %}bg-gray-100 text-gray-600{% endif %}">
+                        {{ inq.get_status_display }}
+                    </span>
+                </td>
+                <td class="p-3 text-gray-500">{{ inq.created_at|date:"M j, Y" }}</td>
+                <td class="p-3 text-right">
+                    <a href="{% url 'website:inquiry_mine_detail' inq.pk %}" class="text-blue-600 hover:underline text-xs">View →</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="bg-white rounded-lg shadow-sm p-8 text-center">
+    <p class="text-gray-500 mb-4">You haven't sent any inquiries yet.</p>
+    <a href="{% url 'website:contact' %}" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Send an Inquiry</a>
+</div>
+{% endif %}
+{% endblock %}

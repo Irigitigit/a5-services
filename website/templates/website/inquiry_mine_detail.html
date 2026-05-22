@@ -1,1 +1,36 @@
-{% extends 'website/base.html' %}{% block content %}my inquiry detail{% endblock %}
+{% extends 'website/base.html' %}
+{% block title %}Inquiry — {{ inquiry.get_service_interested_display }}{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <a href="{% url 'website:inquiry_mine' %}" class="text-sm text-gray-500 hover:text-gray-900">← My Inquiries</a>
+    <div class="flex justify-between items-start mt-3 mb-6">
+        <div>
+            <h1 class="text-xl font-bold text-gray-900">{{ inquiry.get_service_interested_display }}</h1>
+            <p class="text-gray-500 text-sm">Submitted {{ inquiry.created_at|date:"M j, Y" }}</p>
+        </div>
+        <span class="px-3 py-1 rounded-full text-sm font-medium
+            {% if inquiry.status == 'new' %}bg-yellow-100 text-yellow-800
+            {% elif inquiry.status == 'contacted' %}bg-blue-100 text-blue-800
+            {% elif inquiry.status == 'converted' %}bg-green-100 text-green-800
+            {% else %}bg-gray-100 text-gray-600{% endif %}">
+            {{ inquiry.get_status_display }}
+        </span>
+    </div>
+
+    <div class="space-y-4">
+        {% for msg in thread %}
+        <div class="{% if msg.sender == 'staff' %}ml-8 border-l-4 border-blue-200 pl-4{% endif %} bg-white rounded-lg shadow-sm p-4">
+            <div class="flex justify-between text-xs text-gray-400 mb-2">
+                <span class="font-medium {% if msg.sender == 'staff' %}text-blue-600{% else %}text-gray-600{% endif %}">
+                    {% if msg.sender == 'staff' %}Staff{% else %}You{% endif %}
+                </span>
+                <span>{{ msg.created_at|date:"M j, H:i" }}</span>
+            </div>
+            <p class="text-gray-800 text-sm whitespace-pre-wrap">{{ msg.body }}</p>
+        </div>
+        {% empty %}
+        <p class="text-gray-400 text-sm italic">No messages yet. We'll be in touch soon.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
