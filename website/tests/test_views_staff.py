@@ -73,11 +73,22 @@ class InquiryListViewTest(TestCase):
 class InquiryDetailViewTest(TestCase):
     def setUp(self):
         self.staff = _make_staff()
+        self.customer = _make_customer()
         self.inquiry = _make_inquiry()
+        self.url = reverse('website:inquiry_detail', args=[self.inquiry.pk])
+
+    def test_redirect_if_not_logged_in(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(response, f'/accounts/login/?next={self.url}')
+
+    def test_customer_gets_403(self):
+        self.client.login(username='cust_user', password='pass')
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 403)
 
     def test_staff_can_view_detail(self):
         self.client.login(username='staff_user', password='pass')
-        response = self.client.get(reverse('website:inquiry_detail', args=[self.inquiry.pk]))
+        response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'website/inquiry_detail.html')
 
@@ -147,5 +158,6 @@ class InquiryConvertViewTest(TestCase):
         url = reverse('website:inquiry_convert', args=[self.inquiry.pk])
         self.client.post(url)
         self.inquiry.refresh_from_db()
+        self.assertEqual(self.inquiry.status, Inquiry.Status.CONVERTED)
         self.assertEqual(self.inquiry.customer, existing)
         self.assertEqual(Customer.objects.filter(phone='09181234567').count(), 1)

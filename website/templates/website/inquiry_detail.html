@@ -19,7 +19,7 @@
 
     <!-- Message thread -->
     <div class="space-y-4 mb-6">
-        {% for msg in messages %}
+        {% for msg in thread %}
         <div class="{% if msg.sender == 'staff' %}ml-8{% endif %} bg-white rounded-lg shadow-sm p-4">
             <div class="flex justify-between text-xs text-gray-400 mb-2">
                 <span class="font-medium {% if msg.sender == 'staff' %}text-blue-600{% else %}text-gray-600{% endif %}">

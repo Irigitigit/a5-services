@@ -132,10 +132,10 @@ def inquiry_list(request):
 @staff_required
 def inquiry_detail(request, pk):
     inquiry = get_object_or_404(Inquiry, pk=pk)
-    messages = inquiry.messages.order_by('created_at')
+    thread = inquiry.messages.order_by('created_at')
     return render(request, 'website/inquiry_detail.html', {
         'inquiry': inquiry,
-        'messages': messages,
+        'thread': thread,
     })
 
 
@@ -239,8 +239,8 @@ def inquiry_mine_detail(request, pk):
         raise PermissionDenied
     customer = get_object_or_404(Customer, account=request.user)
     inquiry  = get_object_or_404(Inquiry, pk=pk, customer=customer)
-    messages = inquiry.messages.order_by('created_at')
+    thread   = inquiry.messages.order_by('created_at')
     return render(request, 'website/inquiry_mine_detail.html', {
-        'inquiry':  inquiry,
-        'messages': messages,
+        'inquiry': inquiry,
+        'thread':  thread,
     })
