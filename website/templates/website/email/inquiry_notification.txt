@@ -1,0 +1,13 @@
+New inquiry received — please respond soon.
+
+Name:    {{ inquiry.name }}
+Phone:   {{ inquiry.phone }}
+Email:   {{ inquiry.email }}
+Service: {{ inquiry.get_service_interested_display }}
+Date:    {{ inquiry.created_at }}
+
+Message:
+{{ inquiry.message }}
+
+---
+Staff portal: http://localhost:8000/inquiries/{{ inquiry.pk }}/
