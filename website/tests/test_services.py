@@ -78,4 +78,5 @@ class SendReminderEmailTest(TestCase):
     def test_subject_contains_reminder(self):
         inq = _make_inquiry(name='Pedro Cruz')
         send_reminder_email(inq)
+        self.assertIn('Reminder', mail.outbox[0].subject)
         self.assertIn('Pedro Cruz', mail.outbox[0].subject)
