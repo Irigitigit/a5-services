@@ -1,5 +1,4 @@
 from django.test import TestCase
-from django.utils import timezone
 
 from core.models import Customer, User
 from website.models import Inquiry, InquiryMessage
