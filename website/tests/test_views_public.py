@@ -1,3 +1,4 @@
+from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -104,6 +105,9 @@ class InquirySubmitViewTest(TestCase):
             'message': 'I need 3 tents for Saturday.',
         }
 
+    def tearDown(self):
+        cache.clear()
+
     def test_get_redirects_to_contact(self):
         response = self.client.get(self.url)
         self.assertRedirects(response, reverse('website:contact'))
@@ -123,7 +127,7 @@ class InquirySubmitViewTest(TestCase):
         msg = inq.messages.first()
         self.assertEqual(msg.sender, InquiryMessage.Sender.CUSTOMER)
         self.assertIsNone(msg.author)
-        self.assertIn('3 tents', msg.body)
+        self.assertEqual(msg.body, self.valid_data['message'])
 
     def test_honeypot_filled_discards_silently(self):
         data = dict(self.valid_data, website_url='http://spam.com')
@@ -138,10 +142,12 @@ class InquirySubmitViewTest(TestCase):
         self.assertTemplateUsed(response, 'website/contact.html')
 
     def test_rate_limit_returns_429(self):
-        from django.core.cache import cache
+        # rate is 5/h — submit 5 invalid forms to exhaust the limit without
+        # creating DB objects, then assert the 6th POST is blocked
+        invalid = dict(self.valid_data, name='', phone='')
         cache.clear()
         with self.settings(RATELIMIT_ENABLE=True):
-            for _ in range(5):
-                self.client.post(self.url, self.valid_data)
-            response = self.client.post(self.url, self.valid_data)
+            for _ in range(5):  # reach the limit
+                self.client.post(self.url, invalid)
+            response = self.client.post(self.url, invalid)
             self.assertEqual(response.status_code, 429)
