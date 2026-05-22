@@ -3,13 +3,19 @@ from functools import wraps
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
 from django.db.models import Prefetch
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django_ratelimit.decorators import ratelimit as _ratelimit
 
-from core.models import Customer, User
+from core.models import ActivityLog, Customer, User
 from printing.models import Service, ServiceVariant
 from rentals.models import TentType
 
+from .forms import InquiryForm
 from .models import Inquiry, InquiryMessage
+from .services import send_inquiry_notification
 
 
 # ── Decorators ────────────────────────────────────────────────────────────────
@@ -29,7 +35,9 @@ def staff_required(view_func):
 # ── Public views ──────────────────────────────────────────────────────────────
 
 def landing_page(request):
-    staff_available = User.objects.filter(is_available=True).exists()
+    staff_available = User.objects.filter(
+        is_available=True, role__in=['staff', 'admin']
+    ).exists()
     return render(request, 'website/landing.html', {'staff_available': staff_available})
 
 
@@ -51,7 +59,6 @@ def services_page(request):
 
 
 def contact_page(request):
-    from .forms import InquiryForm
     initial = {}
     if request.user.is_authenticated and request.user.role == 'customer':
         try:
@@ -69,18 +76,13 @@ def contact_thanks(request):
 
 # ── Inquiry form submission ───────────────────────────────────────────────────
 
-from django_ratelimit.decorators import ratelimit as _ratelimit
-
-
 @_ratelimit(key='ip', rate='5/h', method='POST', block=False)
 def inquiry_submit(request):
     """POST handler with honeypot + rate limiting. GET redirects to /contact/."""
     if request.method != 'POST':
         return redirect('website:contact')
     if getattr(request, 'limited', False):
-        from django.http import HttpResponse
         return HttpResponse('Too many requests. Please try again later.', status=429)
-    from .forms import InquiryForm
     if request.POST.get('website_url'):   # honeypot filled → discard silently
         return redirect('website:contact_thanks')
     form = InquiryForm(request.POST)
@@ -98,9 +100,7 @@ def inquiry_submit(request):
             author=None,
             body=form.cleaned_data['message'],
         )
-        from .services import send_inquiry_notification
         send_inquiry_notification(inquiry)
-        from core.models import ActivityLog
         ActivityLog.objects.create(
             action='inquiry_submitted',
             target_type='Inquiry',
@@ -154,12 +154,10 @@ def inquiry_reply(request, pk):
         body=body,
     )
     if inquiry.status == Inquiry.Status.NEW:
-        from django.utils import timezone
         inquiry.status     = Inquiry.Status.CONTACTED
         inquiry.handled_by = request.user
         inquiry.handled_at = timezone.now()
         inquiry.save(update_fields=['status', 'handled_by', 'handled_at'])
-    from core.models import ActivityLog
     ActivityLog.objects.create(
         action='inquiry_replied',
         target_type='Inquiry',
@@ -180,12 +178,12 @@ def inquiry_status(request, pk):
         return redirect('website:inquiry_detail', pk=pk)
     old_status = inquiry.status
     inquiry.status = new_status
+    update_fields = ['status']
     if new_status != Inquiry.Status.NEW and inquiry.handled_by is None:
-        from django.utils import timezone
         inquiry.handled_by = request.user
         inquiry.handled_at = timezone.now()
-    inquiry.save()
-    from core.models import ActivityLog
+        update_fields += ['handled_by', 'handled_at']
+    inquiry.save(update_fields=update_fields)
     ActivityLog.objects.create(
         action='inquiry_status_changed',
         target_type='Inquiry',
@@ -201,7 +199,6 @@ def inquiry_convert(request, pk):
     inquiry = get_object_or_404(Inquiry, pk=pk)
     if request.method != 'POST':
         return redirect('website:inquiry_detail', pk=pk)
-    from django.utils import timezone
     customer = Customer.objects.filter(phone=inquiry.phone).first()
     if customer is None:
         customer = Customer.objects.create(
@@ -213,15 +210,14 @@ def inquiry_convert(request, pk):
     inquiry.status     = Inquiry.Status.CONVERTED
     inquiry.handled_by = request.user
     inquiry.handled_at = timezone.now()
-    inquiry.save()
-    from core.models import ActivityLog
+    inquiry.save(update_fields=['customer', 'status', 'handled_by', 'handled_at'])
     ActivityLog.objects.create(
         action='inquiry_converted',
         target_type='Customer',
         target_id=customer.pk,
         user=request.user,
     )
-    return redirect(f'/admin/core/customer/{customer.pk}/change/')
+    return redirect(reverse('admin:core_customer_change', args=[customer.pk]))
 
 
 # ── Customer views ─────────────────────────────────────────────────────────────

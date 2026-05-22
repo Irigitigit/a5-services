@@ -26,6 +26,14 @@ class LandingPageTest(TestCase):
         response = self.client.get(reverse('website:landing'))
         self.assertFalse(response.context['staff_available'])
 
+    def test_customer_is_available_does_not_set_staff_available(self):
+        """A customer with is_available=True must not trigger the staff badge."""
+        User.objects.create_user(
+            username='cust_avail', password='x', role='customer', is_available=True
+        )
+        response = self.client.get(reverse('website:landing'))
+        self.assertFalse(response.context['staff_available'])
+
 
 class ServicesPageTest(TestCase):
     def test_public_access(self):
