@@ -164,9 +164,8 @@ AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
     'allauth.account.auth_backends.AuthenticationBackend',
 ]
-ACCOUNT_EMAIL_REQUIRED          = True
-ACCOUNT_USERNAME_REQUIRED       = False
-ACCOUNT_AUTHENTICATION_METHOD   = 'username_email'
+ACCOUNT_LOGIN_METHODS           = {'username', 'email'}
+ACCOUNT_SIGNUP_FIELDS           = ['email*', 'password1*', 'password2*']
 ACCOUNT_LOGOUT_REDIRECT_URL     = '/'
 SOCIALACCOUNT_AUTO_SIGNUP       = True
 SOCIALACCOUNT_EMAIL_REQUIRED    = True
