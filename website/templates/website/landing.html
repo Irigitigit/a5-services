@@ -1,0 +1,23 @@
+{% extends 'website/base.html' %}
+{% block title %}Home — Tent & Print Services{% endblock %}
+{% block content %}
+<div class="text-center py-12">
+    <h1 class="text-4xl font-bold text-gray-900 mb-4">Tent Rental & Printing Services</h1>
+    <p class="text-lg text-gray-600 mb-6">Quality services for events, printing, and more.</p>
+    {% if staff_available %}
+        <div class="inline-flex items-center gap-2 bg-green-100 text-green-800 px-4 py-2 rounded-full text-sm font-medium mb-6">
+            <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+            We're available — send us a message!
+        </div>
+    {% else %}
+        <div class="inline-flex items-center gap-2 bg-gray-100 text-gray-600 px-4 py-2 rounded-full text-sm font-medium mb-6">
+            <span class="w-2 h-2 bg-gray-400 rounded-full"></span>
+            Leave a message and we'll get back to you.
+        </div>
+    {% endif %}
+    <div class="flex justify-center gap-4">
+        <a href="{% url 'website:services' %}" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700">View Our Services</a>
+        <a href="{% url 'website:contact' %}" class="bg-gray-200 text-gray-800 px-6 py-3 rounded-lg hover:bg-gray-300">Send an Inquiry</a>
+    </div>
+</div>
+{% endblock %}

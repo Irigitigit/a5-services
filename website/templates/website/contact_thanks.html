@@ -1,0 +1,9 @@
+{% extends 'website/base.html' %}
+{% block title %}Thank You — Tent & Print{% endblock %}
+{% block content %}
+<div class="text-center py-16">
+    <h1 class="text-3xl font-bold text-gray-900 mb-4">Thank you!</h1>
+    <p class="text-gray-600 mb-6">Your inquiry has been received. We'll get back to you soon.</p>
+    <a href="{% url 'website:landing' %}" class="text-blue-600 hover:underline">Back to home</a>
+</div>
+{% endblock %}

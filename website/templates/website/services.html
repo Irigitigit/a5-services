@@ -1,0 +1,45 @@
+{% extends 'website/base.html' %}
+{% block title %}Services — Tent & Print{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold text-gray-900 mb-8">Our Services</h1>
+
+<section class="mb-10">
+    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Printing Services</h2>
+    {% for service in printing_services %}
+    <div class="bg-white rounded-lg shadow-sm p-5 mb-4">
+        <h3 class="text-lg font-semibold text-gray-800">{{ service.name }}</h3>
+        <div class="mt-2 space-y-1">
+            {% for variant in service.variants.all %}
+            <div class="flex justify-between text-sm text-gray-600">
+                <span>{{ variant.label }}</span>
+                <span class="font-medium">&#8369;{{ variant.unit_price|floatformat:2 }} / {{ service.get_unit_display }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-gray-500">No printing services available.</p>
+    {% endfor %}
+</section>
+
+<section>
+    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Tent Rentals</h2>
+    <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50">
+                <tr><th class="text-left p-3 text-gray-600">Type</th><th class="text-right p-3 text-gray-600">Daily Rate</th></tr>
+            </thead>
+            <tbody>
+                {% for tt in tent_types %}
+                <tr class="border-t border-gray-100">
+                    <td class="p-3 text-gray-800">{{ tt.name }}</td>
+                    <td class="p-3 text-right text-gray-700 font-medium">&#8369;{{ tt.default_daily_rate|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="2" class="p-3 text-gray-500 text-center">No tent types listed.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Tent & Print Services{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gray-50">
+    <nav class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-5xl mx-auto px-4 flex justify-between items-center h-14 text-sm">
+            <div class="flex items-center gap-6">
+                <a href="{% url 'website:landing' %}" class="font-bold text-gray-900 text-base">Tent & Print</a>
+                <a href="{% url 'website:services' %}" class="text-gray-600 hover:text-blue-600">Services</a>
+                <a href="{% url 'website:contact' %}" class="text-gray-600 hover:text-blue-600">Contact</a>
+            </div>
+            <div class="flex items-center gap-4 text-gray-600">
+                {% if request.user.is_authenticated and request.user.role == 'customer' %}
+                    <a href="{% url 'website:inquiry_mine' %}" class="hover:text-blue-600">My Inquiries</a>
+                    <a href="{% url 'account_logout' %}" class="hover:text-gray-900">Sign out</a>
+                {% else %}
+                    <a href="/accounts/google/login/" class="hover:text-blue-600">Sign in with Google</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+    <main class="max-w-5xl mx-auto px-4 py-8">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
