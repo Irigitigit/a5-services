@@ -434,3 +434,80 @@ class TentsStatusTest(TestCase):
         self._order(RentalOrder.Status.OVERDUE)
         data = get_tents_status()
         self.assertEqual(data['overdue_count'], 2)
+
+
+class InquiryFunnelTest(TestCase):
+    def _make_inquiry(self, status, days_ago=0):
+        from django.utils import timezone
+        from datetime import timedelta
+        from website.models import Inquiry
+        created = timezone.now() - timedelta(days=days_ago)
+        inq = Inquiry.objects.create(
+            name='Test', phone='0917',
+            service_interested=Inquiry.ServiceInterested.RENTAL,
+            message='test',
+            status=status,
+        )
+        # force created_at to the desired date
+        Inquiry.objects.filter(pk=inq.pk).update(created_at=created)
+        return inq
+
+    def test_empty_range_returns_zeros(self):
+        from core.reports import get_inquiry_funnel
+        from datetime import date
+        result = get_inquiry_funnel(date.today(), date.today())
+        self.assertEqual(result['total'], 0)
+        self.assertEqual(result['conversion_rate'], Decimal('0'))
+
+    def test_counts_by_status(self):
+        from core.reports import get_inquiry_funnel
+        from datetime import date
+        self._make_inquiry('new')
+        self._make_inquiry('new')
+        self._make_inquiry('contacted')
+        self._make_inquiry('converted')
+        result = get_inquiry_funnel(date.today(), date.today())
+        self.assertEqual(result['counts']['new'], 2)
+        self.assertEqual(result['counts']['contacted'], 1)
+        self.assertEqual(result['counts']['converted'], 1)
+        self.assertEqual(result['counts']['closed'], 0)
+        self.assertEqual(result['total'], 4)
+
+    def test_conversion_rate_calculated(self):
+        from core.reports import get_inquiry_funnel
+        from datetime import date
+        self._make_inquiry('converted')
+        self._make_inquiry('new')
+        self._make_inquiry('new')
+        self._make_inquiry('new')
+        result = get_inquiry_funnel(date.today(), date.today())
+        # 1 converted out of 4 total = 25%
+        self.assertEqual(result['conversion_rate'], Decimal('25'))
+
+    def test_date_range_filters_correctly(self):
+        from core.reports import get_inquiry_funnel
+        from datetime import date, timedelta
+        self._make_inquiry('new', days_ago=0)   # today
+        self._make_inquiry('new', days_ago=10)  # old, should be excluded
+        today = date.today()
+        result = get_inquiry_funnel(today, today)
+        self.assertEqual(result['total'], 1)
+
+    def test_dashboard_stats_includes_open_inquiries(self):
+        from core.reports import get_dashboard_stats
+        from website.models import Inquiry
+        Inquiry.objects.create(
+            name='Test', phone='0917',
+            service_interested=Inquiry.ServiceInterested.RENTAL,
+            message='test',
+            status=Inquiry.Status.NEW,
+        )
+        Inquiry.objects.create(
+            name='Test2', phone='0918',
+            service_interested=Inquiry.ServiceInterested.RENTAL,
+            message='test2',
+            status=Inquiry.Status.CONTACTED,  # should NOT count
+        )
+        stats = get_dashboard_stats(date.today())
+        self.assertIn('open_inquiries', stats)
+        self.assertEqual(stats['open_inquiries'], 1)

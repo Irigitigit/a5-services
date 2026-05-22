@@ -200,3 +200,33 @@ class TentsViewTest(TestCase):
         response = self.client.get(f'{self.url}?export=csv')
         self.assertEqual(response.status_code, 200)
         self.assertIn('text/csv', response['Content-Type'])
+
+
+class InquiryReportViewTest(TestCase):
+    def setUp(self):
+        from core.models import User
+        self.admin = User.objects.create_user(username='admin_r', password='pass', role='admin')
+        self.staff = User.objects.create_user(username='staff_r', password='pass', role='staff')
+        self.url = reverse('core:report_inquiries')
+
+    def test_redirect_if_not_logged_in(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(response, f'/accounts/login/?next={self.url}')
+
+    def test_staff_gets_403(self):
+        self.client.login(username='staff_r', password='pass')
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 403)
+
+    def test_admin_can_view(self):
+        self.client.login(username='admin_r', password='pass')
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'core/reports/inquiries.html')
+
+    def test_csv_export(self):
+        self.client.login(username='admin_r', password='pass')
+        response = self.client.get(self.url + '?export=csv')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'text/csv')
+        self.assertIn('inquiry_funnel.csv', response['Content-Disposition'])

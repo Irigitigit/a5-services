@@ -41,6 +41,8 @@ def get_dashboard_stats(today):
     recent_activity = list(
         ActivityLog.objects.select_related('user').order_by('-timestamp', '-pk')[:10]
     )
+    from website.models import Inquiry
+    open_inquiries = Inquiry.objects.filter(status='new').count()
     return {
         'today_total': rental_total + printing_total,
         'rental_total': rental_total,
@@ -48,6 +50,7 @@ def get_dashboard_stats(today):
         'pending_jobs': pending_jobs,
         'tents_out': tents_out,
         'recent_activity': recent_activity,
+        'open_inquiries': open_inquiries,
     }
 
 
@@ -189,3 +192,31 @@ def get_tents_status():
     )
     overdue_count = sum(1 for o in orders if o.status == RentalOrder.Status.OVERDUE)
     return {'orders': orders, 'overdue_count': overdue_count}
+
+
+def get_inquiry_funnel(date_from, date_to):
+    """Inquiry counts by status and conversion rate for a date range.
+
+    Returns a dict with:
+        counts          — dict keyed by status string: new, contacted, converted, closed
+        total           — total inquiries in range
+        conversion_rate — Decimal percentage (converted / total * 100)
+    """
+    from website.models import Inquiry
+    qs = Inquiry.objects.filter(
+        created_at__date__gte=date_from,
+        created_at__date__lte=date_to,
+    )
+    total = qs.count()
+    statuses = ['new', 'contacted', 'converted', 'closed']
+    counts = {status: qs.filter(status=status).count() for status in statuses}
+    converted = counts['converted']
+    conversion_rate = (
+        Decimal(converted) / Decimal(total) * 100
+        if total > 0 else Decimal('0')
+    )
+    return {
+        'counts': counts,
+        'total': total,
+        'conversion_rate': conversion_rate,
+    }

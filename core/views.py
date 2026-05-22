@@ -167,6 +167,20 @@ def report_tents(request):
 
 @admin_required
 def report_inquiries(request):
-    # Full implementation in Task 10
-    from django.http import HttpResponse
-    return HttpResponse('Coming in Task 10', status=200)
+    date_from, date_to = _parse_date_range(request)
+    data = reports.get_inquiry_funnel(date_from, date_to)
+    if request.GET.get('export') == 'csv':
+        response = HttpResponse(content_type='text/csv')
+        response['Content-Disposition'] = 'attachment; filename="inquiry_funnel.csv"'
+        w = csv.writer(response)
+        w.writerow(['Status', 'Count'])
+        for status, count in data['counts'].items():
+            w.writerow([status, count])
+        w.writerow(['Total', data['total']])
+        w.writerow(['Conversion Rate (%)', data['conversion_rate']])
+        return response
+    return render(request, 'core/reports/inquiries.html', {
+        'data': data,
+        'date_from': date_from,
+        'date_to': date_to,
+    })
