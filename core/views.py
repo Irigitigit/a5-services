@@ -6,10 +6,15 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from core import reports
+
+try:
+    import weasyprint
+except (ImportError, OSError):
+    weasyprint = None
 
 
 def admin_required(view_func):
@@ -26,6 +31,19 @@ def admin_required(view_func):
             raise PermissionDenied('Admin access required.')
         return view_func(request, *args, **kwargs)
     return _wrapped
+
+
+def staff_or_admin_required(view_func):
+    """Allow access to staff and admin roles. Unauthenticated → login. Customer → 403."""
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            from django.conf import settings as django_settings
+            return redirect(f"{django_settings.LOGIN_URL}?next={request.path}")
+        if getattr(request.user, 'role', '') not in ('staff', 'admin'):
+            raise PermissionDenied
+        return view_func(request, *args, **kwargs)
+    return wrapper
 
 
 def _parse_date_range(request, default_days=30):
@@ -184,3 +202,20 @@ def report_inquiries(request):
         'date_from': date_from,
         'date_to': date_to,
     })
+
+
+@staff_or_admin_required
+def receipt_pdf(request, receipt_number):
+    """Serve a receipt as inline PDF, or as a download with ?download=1."""
+    from .models import Receipt
+    from .services import generate_receipt_pdf
+
+    receipt = get_object_or_404(Receipt, receipt_number=receipt_number)
+    pdf_bytes = generate_receipt_pdf(receipt)
+
+    response = HttpResponse(pdf_bytes, content_type='application/pdf')
+    if request.GET.get('download'):
+        response['Content-Disposition'] = f'attachment; filename="receipt-{receipt_number}.pdf"'
+    else:
+        response['Content-Disposition'] = f'inline; filename="receipt-{receipt_number}.pdf"'
+    return response

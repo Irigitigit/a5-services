@@ -11,4 +11,5 @@ urlpatterns = [
     path('reports/balances/',   views.report_balances,  name='report_balances'),
     path('reports/tents/',      views.report_tents,     name='report_tents'),
     path('reports/inquiries/',  views.report_inquiries, name='report_inquiries'),
+    path('receipts/<str:receipt_number>/pdf/', views.receipt_pdf, name='receipt_pdf'),
 ]
