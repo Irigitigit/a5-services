@@ -95,6 +95,8 @@ class InquiryDetailViewTest(TestCase):
 
 class InquiryReplyViewTest(TestCase):
     def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
         self.staff = _make_staff()
         self.inquiry = _make_inquiry()
         self.url = reverse('website:inquiry_reply', args=[self.inquiry.pk])

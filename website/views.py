@@ -1,3 +1,4 @@
+import time
 from functools import wraps
 
 from django.contrib.auth.views import redirect_to_login
@@ -76,13 +77,22 @@ def contact_thanks(request):
 
 # ── Inquiry form submission ───────────────────────────────────────────────────
 
-@_ratelimit(key='ip', rate='5/h', method='POST', block=False)
+@_ratelimit(key='ip', rate='5/d', method='POST', block=False)
 def inquiry_submit(request):
     """POST handler with honeypot + rate limiting. GET redirects to /contact/."""
     if request.method != 'POST':
         return redirect('website:contact')
     if getattr(request, 'limited', False):
         return HttpResponse('Too many requests. Please try again later.', status=429)
+    # Time-based honeypot: silently discard submissions under 3 seconds
+    loaded_at = request.POST.get('form_loaded_at', '')
+    if loaded_at:
+        try:
+            elapsed = (time.time() * 1000) - float(loaded_at)
+            if elapsed < 3000:
+                return redirect('website:contact_thanks')  # silent discard
+        except (ValueError, TypeError):
+            pass
     if request.POST.get('website_url'):   # honeypot filled → discard silently
         return redirect('website:contact_thanks')
     form = InquiryForm(request.POST)
@@ -151,6 +161,7 @@ def inquiry_detail(request, pk):
     })
 
 
+@_ratelimit(key='user_or_ip', rate='3/h', method='POST', block=True)
 @staff_required
 def inquiry_reply(request, pk):
     inquiry = get_object_or_404(Inquiry, pk=pk)

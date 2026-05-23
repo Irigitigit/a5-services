@@ -142,7 +142,7 @@ class InquirySubmitViewTest(TestCase):
         self.assertTemplateUsed(response, 'website/contact.html')
 
     def test_rate_limit_returns_429(self):
-        # rate is 5/h — submit 5 invalid forms to exhaust the limit without
+        # rate is 5/d — submit 5 invalid forms to exhaust the limit without
         # creating DB objects, then assert the 6th POST is blocked
         invalid = dict(self.valid_data, name='', phone='')
         cache.clear()
@@ -151,3 +151,41 @@ class InquirySubmitViewTest(TestCase):
                 self.client.post(self.url, invalid)
             response = self.client.post(self.url, invalid)
             self.assertEqual(response.status_code, 429)
+
+
+import time as time_module
+from django.core.cache import cache as django_cache
+
+
+class SecurityHardeningTest(TestCase):
+    def setUp(self):
+        django_cache.clear()
+
+    def _post_contact(self, form_loaded_at):
+        """POST to the contact form with given form_loaded_at timestamp."""
+        return self.client.post(reverse('website:inquiry_submit'), {
+            'name': 'Test Honeypot',
+            'email': 'honeypot@example.com',
+            'phone': '09170000099',
+            'service_interested': 'rental',
+            'message': 'This is a test message for the honeypot.',
+            'website_url': '',  # honeypot blank
+            'form_loaded_at': str(form_loaded_at),
+        })
+
+    def test_time_honeypot_fast_submit_discards(self):
+        """Submissions in < 3s are silently discarded — no Inquiry created."""
+        # Simulate form submitted immediately (now = loaded_at)
+        now_ms = int(time_module.time() * 1000)
+        response = self._post_contact(form_loaded_at=now_ms)
+        # Should redirect to thanks (silent discard)
+        self.assertRedirects(response, reverse('website:contact_thanks'))
+        self.assertEqual(Inquiry.objects.count(), 0)
+
+    def test_time_honeypot_slow_submit_passes(self):
+        """Submissions 5s after load are processed and create an Inquiry."""
+        # Simulate form loaded 5 seconds ago
+        five_sec_ago_ms = int((time_module.time() - 5) * 1000)
+        response = self._post_contact(form_loaded_at=five_sec_ago_ms)
+        self.assertRedirects(response, reverse('website:contact_thanks'))
+        self.assertEqual(Inquiry.objects.count(), 1)
