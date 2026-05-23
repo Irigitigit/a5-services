@@ -15,6 +15,12 @@ class TentTypeAdmin(admin.ModelAdmin):
     search_fields   = ('name',)
     readonly_fields = ('created_at', 'updated_at')
 
+    def get_readonly_fields(self, request, obj=None):
+        ro = list(self.readonly_fields)
+        if not request.user.is_superuser:
+            ro += ['default_daily_rate', 'default_deposit']
+        return ro
+
 
 @admin.register(RentalOrder)
 class RentalOrderAdmin(admin.ModelAdmin):

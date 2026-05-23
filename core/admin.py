@@ -28,6 +28,12 @@ class TransactionAdmin(admin.ModelAdmin):
     search_fields   = ('customer__name',)
     readonly_fields = ('created_at', 'updated_at')
 
+    def get_readonly_fields(self, request, obj=None):
+        ro = list(self.readonly_fields)
+        if not (request.user.is_superuser or getattr(request.user, 'role', '') == 'admin'):
+            ro.append('status')
+        return ro
+
 
 @admin.register(Payment)
 class PaymentAdmin(admin.ModelAdmin):

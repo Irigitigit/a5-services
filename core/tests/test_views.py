@@ -282,3 +282,23 @@ class ReceiptPDFViewTest(TestCase):
             reverse('core:receipt_pdf', args=['R-TEST-777']) + '?download=1'
         )
         self.assertIn('attachment', response.get('Content-Disposition', ''))
+
+
+class PermissionTighteningTest(TestCase):
+    def setUp(self):
+        self.staff_user = User.objects.create_user(
+            username='staff_permtest', password='pass123', role='staff'
+        )
+        self.admin_user = User.objects.create_user(
+            username='admin_permtest', password='pass123', role='admin'
+        )
+
+    def test_staff_cannot_access_sales_report(self):
+        self.client.login(username='staff_permtest', password='pass123')
+        response = self.client.get(reverse('core:report_sales'))
+        self.assertEqual(response.status_code, 403)
+
+    def test_admin_can_access_sales_report(self):
+        self.client.login(username='admin_permtest', password='pass123')
+        response = self.client.get(reverse('core:report_sales'))
+        self.assertEqual(response.status_code, 200)

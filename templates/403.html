@@ -1,0 +1,25 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>403 Forbidden — A5 Services</title>
+  <script>const _t=localStorage.getItem('theme')||'light';if(_t==='dark')document.documentElement.classList.add('dark');</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['Plus Jakarta Sans','sans-serif']}}}}</script>
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-slate-900 font-sans flex items-center justify-center px-4">
+  <div class="text-center max-w-md">
+    <div class="text-6xl mb-4">🚫</div>
+    <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">Access Denied</h1>
+    <p class="text-slate-500 dark:text-slate-400 mb-8">You don't have permission to view this page.</p>
+    <a href="javascript:history.back()"
+      class="inline-block bg-amber-500 hover:bg-amber-600 text-white font-semibold px-6 py-3 rounded-xl transition-colors">
+      Go Back
+    </a>
+  </div>
+</body>
+</html>

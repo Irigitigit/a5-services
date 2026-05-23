@@ -46,6 +46,12 @@ class ServiceVariantAdmin(admin.ModelAdmin):
     readonly_fields = ('created_at', 'updated_at')
     inlines         = [PricingTierInline]
 
+    def get_readonly_fields(self, request, obj=None):
+        ro = list(self.readonly_fields)
+        if not request.user.is_superuser:
+            ro.append('unit_price')
+        return ro
+
 
 @admin.register(PrintJob)
 class PrintJobAdmin(admin.ModelAdmin):
