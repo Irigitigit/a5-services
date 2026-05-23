@@ -1,0 +1,21 @@
+/* A5 Services — CSS custom properties for theming */
+:root {
+  --color-primary: #F59E0B;
+  --color-bg: #ffffff;
+  --color-surface: #F8FAFC;
+  --color-text: #1E293B;
+  --color-border: #E2E8F0;
+}
+
+.dark {
+  --color-bg: #0F172A;
+  --color-surface: #1E293B;
+  --color-text: #F1F5F9;
+  --color-border: #334155;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
