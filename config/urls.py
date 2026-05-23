@@ -3,10 +3,14 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path, include
 
+from core.views import RoleAwareLoginView
+
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('accounts/', include('django.contrib.auth.urls')),  # staff login/logout — listed first
-    path('accounts/', include('allauth.urls')),               # social routes — listed second
+    # Override the login URL so authenticated users are redirected to dashboard
+    path('accounts/login/', RoleAwareLoginView.as_view(), name='login'),
+    path('accounts/', include('django.contrib.auth.urls')),  # remaining staff auth (logout, etc.)
+    path('accounts/', include('allauth.urls')),               # social routes
     path('', include('website.urls')),
     path('', include('core.urls')),
 ]

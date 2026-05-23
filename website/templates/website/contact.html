@@ -7,7 +7,7 @@
 
   <div class="grid grid-cols-1 md:grid-cols-5 gap-8">
     <div class="md:col-span-3">
-      <form method="post" class="space-y-5">
+      <form method="post" action="{% url 'website:inquiry_submit' %}" class="space-y-5">
         {% csrf_token %}
         <input type="hidden" name="form_loaded_at" id="form_loaded_at">
         <div style="display:none" aria-hidden="true">{{ form.website }}</div>

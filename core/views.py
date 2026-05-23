@@ -3,7 +3,7 @@ from datetime import date, timedelta
 from functools import wraps
 
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import redirect_to_login
+from django.contrib.auth.views import LoginView, redirect_to_login
 from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -31,6 +31,15 @@ def admin_required(view_func):
             raise PermissionDenied('Admin access required.')
         return view_func(request, *args, **kwargs)
     return _wrapped
+
+
+class RoleAwareLoginView(LoginView):
+    """Redirect already-authenticated users to the dashboard instead of showing the login form."""
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect('core:dashboard')
+        return super().dispatch(request, *args, **kwargs)
 
 
 def staff_or_admin_required(view_func):
