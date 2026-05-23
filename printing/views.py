@@ -2,10 +2,14 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from core.views import admin_required
+from core.views import admin_required, staff_or_admin_required
+from core.services import get_or_create_customer, create_print_job, record_payment, issue_receipt
 
-from .forms import PricingTierFormSet, ServiceForm, ServiceVariantForm
-from .models import Service, ServiceVariant
+from .forms import (
+    PricingTierFormSet, ServiceForm, ServiceVariantForm,
+    CustomerLookupForm, PrintJobForm, PrintJobItemFormSet, PaymentForm,
+)
+from .models import Service, ServiceVariant, PrintJob
 
 
 # ── Service views ──────────────────────────────────────────────────────────────
@@ -236,3 +240,136 @@ def variant_delete(request, service_pk, vpk):
         'variant':      variant,
         'active_items': active_items,
     })
+
+
+# ── Print Job POS views ────────────────────────────────────────────────────────
+
+@staff_or_admin_required
+def print_job_list(request):
+    """GET /catalog/print-jobs/ — list all print jobs, newest first."""
+    jobs = (
+        PrintJob.objects
+        .select_related('customer', 'transaction')
+        .order_by('-created_at')
+    )
+    status_filter = request.GET.get('status', '')
+    valid = dict(PrintJob.Status.choices)
+    if status_filter in valid:
+        jobs = jobs.filter(status=status_filter)
+    return render(request, 'printing/print_job_list.html', {
+        'jobs':          jobs,
+        'status_filter': status_filter,
+        'status_tabs':   [('All', '')] + list(PrintJob.Status.choices),
+    })
+
+
+@staff_or_admin_required
+def print_job_new(request):
+    """GET /catalog/print-jobs/new/ — show form; POST creates print job."""
+    if request.method == 'POST':
+        cust_form = CustomerLookupForm(request.POST)
+        job_form  = PrintJobForm(request.POST)
+        formset   = PrintJobItemFormSet(request.POST, instance=None)
+        if cust_form.is_valid() and job_form.is_valid() and formset.is_valid():
+            customer = get_or_create_customer(**cust_form.cleaned_data)
+            items_data = [
+                f.cleaned_data for f in formset
+                if f.cleaned_data
+                and not f.cleaned_data.get('DELETE')
+                and f.cleaned_data.get('variant')
+            ]
+            if not items_data:
+                messages.error(request, 'Add at least one item.')
+            else:
+                txn, job = create_print_job(
+                    customer=customer,
+                    staff=request.user,
+                    notes=job_form.cleaned_data.get('notes', ''),
+                    items_data=items_data,
+                )
+                messages.success(request, f'Print job #{job.pk} created.')
+                return redirect('printing:print_job_detail', pk=job.pk)
+    else:
+        cust_form = CustomerLookupForm()
+        job_form  = PrintJobForm()
+        formset   = PrintJobItemFormSet(instance=None)
+    return render(request, 'printing/print_job_form.html', {
+        'cust_form': cust_form,
+        'job_form':  job_form,
+        'formset':   formset,
+    })
+
+
+@staff_or_admin_required
+def print_job_detail(request, pk):
+    """GET /catalog/print-jobs/<pk>/ — detail page with payments and status."""
+    job      = get_object_or_404(PrintJob, pk=pk)
+    txn      = job.transaction
+    payments = txn.payments.order_by('paid_at')
+    pay_form = PaymentForm()
+    try:
+        receipt = txn.receipt
+    except Exception:
+        receipt = None
+    return render(request, 'printing/print_job_detail.html', {
+        'job':            job,
+        'txn':            txn,
+        'payments':       payments,
+        'pay_form':       pay_form,
+        'receipt':        receipt,
+        'status_choices': PrintJob.Status.choices,
+    })
+
+
+@staff_or_admin_required
+def print_job_pay(request, pk):
+    """POST /catalog/print-jobs/<pk>/pay/ — record a payment."""
+    job = get_object_or_404(PrintJob, pk=pk)
+    if request.method != 'POST':
+        return redirect('printing:print_job_detail', pk=pk)
+    form = PaymentForm(request.POST)
+    if form.is_valid():
+        payment = record_payment(
+            transaction=job.transaction,
+            amount=form.cleaned_data['amount'],
+            method=form.cleaned_data['method'],
+            kind=form.cleaned_data['kind'],
+        )
+        messages.success(request, f'Payment of ₱{payment.amount} recorded.')
+    else:
+        messages.error(request, 'Invalid payment details.')
+    return redirect('printing:print_job_detail', pk=pk)
+
+
+@staff_or_admin_required
+def print_job_receipt(request, pk):
+    """POST to issue receipt; GET redirects to existing receipt or back to detail."""
+    job = get_object_or_404(PrintJob, pk=pk)
+    if request.method == 'POST':
+        receipt = issue_receipt(job.transaction)
+        messages.success(request, f'Receipt {receipt.receipt_number} issued.')
+        return redirect('core:receipt_pdf', receipt_number=receipt.receipt_number)
+    # GET — redirect to existing receipt or back to detail
+    try:
+        receipt = job.transaction.receipt
+        return redirect('core:receipt_pdf', receipt_number=receipt.receipt_number)
+    except Exception:
+        messages.error(request, 'No receipt issued yet.')
+        return redirect('printing:print_job_detail', pk=pk)
+
+
+@staff_or_admin_required
+def print_job_status(request, pk):
+    """POST /catalog/print-jobs/<pk>/status/ — update job status."""
+    job = get_object_or_404(PrintJob, pk=pk)
+    if request.method != 'POST':
+        return redirect('printing:print_job_detail', pk=pk)
+    new_status = request.POST.get('status', '')
+    valid = dict(PrintJob.Status.choices)
+    if new_status in valid:
+        job.status = new_status
+        job.save(update_fields=['status'])
+        messages.success(request, f'Status updated to {valid[new_status]}.')
+    else:
+        messages.error(request, 'Invalid status value.')
+    return redirect('printing:print_job_detail', pk=pk)
