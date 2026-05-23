@@ -62,6 +62,20 @@
         💬 Inquiries
       </a>
 
+      <p class="px-2 text-xs uppercase tracking-widest text-slate-500 mb-1 mt-4">Orders</p>
+      <a href="{% url 'rentals:rental_order_list' %}" class="sidebar-link {% if 'rental_order' in request.resolver_match.url_name|default:'' %}active{% endif %}">
+        🏕️ Rental Orders
+      </a>
+      <a href="{% url 'rentals:rental_order_new' %}" class="sidebar-link">
+        &nbsp;&nbsp;&nbsp;+ New Rental
+      </a>
+      <a href="{% url 'printing:print_job_list' %}" class="sidebar-link {% if 'print_job' in request.resolver_match.url_name|default:'' %}active{% endif %}">
+        🖨️ Print Jobs
+      </a>
+      <a href="{% url 'printing:print_job_new' %}" class="sidebar-link">
+        &nbsp;&nbsp;&nbsp;+ New Job
+      </a>
+
       <p class="px-2 text-xs uppercase tracking-widest text-slate-500 mb-1 mt-4">Reports</p>
       <a href="{% url 'core:report_sales' %}" class="sidebar-link {% if request.resolver_match.url_name == 'report_sales' %}active{% endif %}">
         💰 Sales
