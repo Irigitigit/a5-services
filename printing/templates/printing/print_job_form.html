@@ -1,0 +1,107 @@
+{% extends 'core/base.html' %}
+{% block title %}New Print Job — A5 Services{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+
+  <div>
+    <nav class="text-xs text-slate-500 dark:text-slate-400 mb-2">
+      <a href="{% url 'printing:print_job_list' %}" class="hover:text-amber-500">Print Jobs</a>
+      <span class="mx-1">/</span><span>New</span>
+    </nav>
+    <h1 class="text-2xl font-bold text-slate-900 dark:text-white">New Print Job</h1>
+  </div>
+
+  {% for msg in messages %}
+  <div class="px-4 py-3 rounded-lg text-sm font-medium
+    {% if msg.tags == 'error' %}bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300
+    {% else %}bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300{% endif %}">
+    {{ msg }}
+  </div>
+  {% endfor %}
+
+  <form method="post" class="space-y-6">
+    {% csrf_token %}
+    {{ formset.management_form }}
+
+    <!-- Customer -->
+    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-6 space-y-4">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Customer</h2>
+      <div class="grid grid-cols-3 gap-4">
+        {% for field in cust_form %}
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<p class="mt-1 text-xs text-red-500">{{ field.errors.0 }}</p>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <p class="text-xs text-slate-400 dark:text-slate-500">If the phone matches an existing customer, their record will be used. Otherwise a new customer profile is created.</p>
+    </div>
+
+    <!-- Notes -->
+    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-6 space-y-3">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Notes (optional)</h2>
+      {{ job_form.notes }}
+      {% if job_form.notes.errors %}<p class="text-xs text-red-500">{{ job_form.notes.errors.0 }}</p>{% endif %}
+    </div>
+
+    <!-- Items -->
+    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-6">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4">Print Items</h2>
+      <div class="space-y-2">
+        <div class="grid grid-cols-9 gap-3 text-xs text-slate-500 font-semibold uppercase tracking-wider px-1">
+          <span class="col-span-4">Variant</span>
+          <span class="col-span-2">Qty</span>
+          <span class="col-span-3">Unit Price (₱)</span>
+        </div>
+        {% for f in formset %}
+        <div class="grid grid-cols-9 gap-3 items-center">
+          {{ f.id }}
+          <div class="col-span-4">
+            <select name="{{ f.variant.html_name }}"
+                    class="w-full border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm
+                           bg-white dark:bg-slate-700 text-slate-900 dark:text-white
+                           focus:outline-none focus:ring-2 focus:ring-primary-400">
+              <option value="">— Choose variant —</option>
+              {% for val, label in f.fields.variant.choices %}
+              {% if val %}<option value="{{ val }}" {% if f.variant.value|stringformat:'s' == val|stringformat:'s' %}selected{% endif %}>{{ label }}</option>{% endif %}
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-span-2">
+            <input type="number" name="{{ f.quantity.html_name }}" value="{{ f.quantity.value|default:'' }}" min="1"
+                   class="w-full border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm
+                          bg-white dark:bg-slate-700 text-slate-900 dark:text-white
+                          focus:outline-none focus:ring-2 focus:ring-primary-400">
+          </div>
+          <div class="col-span-3">
+            <input type="number" name="{{ f.unit_price.html_name }}" value="{{ f.unit_price.value|default:'' }}" min="0" step="0.01"
+                   class="w-full border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm
+                          bg-white dark:bg-slate-700 text-slate-900 dark:text-white
+                          focus:outline-none focus:ring-2 focus:ring-primary-400">
+          </div>
+        </div>
+        {% if f.errors %}<p class="text-xs text-red-500 px-1">{{ f.errors }}</p>{% endif %}
+        {% endfor %}
+      </div>
+      {% if formset.non_form_errors %}
+      <p class="mt-2 text-xs text-red-500">{{ formset.non_form_errors.0 }}</p>
+      {% endif %}
+      <p class="mt-3 text-xs text-slate-400 dark:text-slate-500">Fill in as many rows as needed. Empty rows are ignored.</p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button type="submit"
+              class="bg-primary-500 hover:bg-primary-600 text-white font-semibold px-6 py-2.5 rounded-lg text-sm transition-colors">
+        Create Print Job
+      </button>
+      <a href="{% url 'printing:print_job_list' %}"
+         class="text-sm font-semibold text-slate-500 hover:text-slate-700 dark:text-slate-400 transition-colors">
+        Cancel
+      </a>
+    </div>
+
+  </form>
+</div>
+{% endblock %}
