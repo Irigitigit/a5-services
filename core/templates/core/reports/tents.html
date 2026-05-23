@@ -1,58 +1,58 @@
 {% extends 'core/base.html' %}
-{% block title %}Tents Status{% endblock %}
+{% block title %}Tents Status — A5 Services{% endblock %}
 {% block content %}
-<div class="flex items-center justify-between mb-6">
-    <h1 class="text-2xl font-bold text-gray-800">Tents Currently Out / Overdue</h1>
-    <a href="?export=csv"
-       class="bg-green-600 hover:bg-green-700 text-white text-sm font-medium px-4 py-2 rounded">
-        Export CSV
-    </a>
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+  <h1 class="font-serif text-2xl font-bold text-slate-800 dark:text-white">Tents Currently Out / Overdue</h1>
+  <a href="?export=csv"
+    class="border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 px-3 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors text-sm">Export CSV ↓</a>
 </div>
 
 {% if data.overdue_count %}
-<div class="bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-3 mb-6 text-sm">
-    {{ data.overdue_count }} order{{ data.overdue_count|pluralize }} overdue.
+<div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 text-red-700 dark:text-red-400 rounded-xl px-4 py-3 mb-6 text-sm">
+  {{ data.overdue_count }} order{{ data.overdue_count|pluralize }} overdue.
 </div>
 {% endif %}
 
-<div class="bg-white rounded-lg shadow-sm overflow-hidden">
+<div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+  <div class="overflow-x-auto">
     <table class="w-full text-sm">
-        <thead class="bg-gray-50 border-b">
-            <tr>
-                <th class="text-left px-4 py-3 text-gray-600 font-medium">Order</th>
-                <th class="text-left px-4 py-3 text-gray-600 font-medium">Customer</th>
-                <th class="text-left px-4 py-3 text-gray-600 font-medium">Tents</th>
-                <th class="text-left px-4 py-3 text-gray-600 font-medium">Date Out</th>
-                <th class="text-left px-4 py-3 text-gray-600 font-medium">Date Due</th>
-                <th class="text-left px-4 py-3 text-gray-600 font-medium">Status</th>
-            </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-100">
-            {% for order in data.orders %}
-            <tr class="hover:bg-gray-50 {% if order.status == 'overdue' %}bg-red-50{% endif %}">
-                <td class="px-4 py-3">#{{ order.pk }}</td>
-                <td class="px-4 py-3">{{ order.customer.name }}</td>
-                <td class="px-4 py-3 text-gray-500">
-                    {% for item in order.line_items.all %}
-                        {{ item.quantity }}x {{ item.tent_type.name }}{% if not forloop.last %}, {% endif %}
-                    {% endfor %}
-                </td>
-                <td class="px-4 py-3">{{ order.date_out|date:"M j, Y" }}</td>
-                <td class="px-4 py-3">{{ order.date_due|date:"M j, Y" }}</td>
-                <td class="px-4 py-3">
-                    <span class="{% if order.status == 'overdue' %}text-red-600 font-semibold{% else %}text-gray-700{% endif %}">
-                        {{ order.get_status_display }}
-                    </span>
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="6" class="px-4 py-8 text-center text-gray-400">
-                    No tents currently out.
-                </td>
-            </tr>
+      <thead class="bg-slate-50 dark:bg-slate-700">
+        <tr>
+          <th class="text-left px-4 py-3 text-slate-600 dark:text-slate-300 font-medium">Order</th>
+          <th class="text-left px-4 py-3 text-slate-600 dark:text-slate-300 font-medium">Customer</th>
+          <th class="text-left px-4 py-3 text-slate-600 dark:text-slate-300 font-medium">Tents</th>
+          <th class="text-left px-4 py-3 text-slate-600 dark:text-slate-300 font-medium">Date Out</th>
+          <th class="text-left px-4 py-3 text-slate-600 dark:text-slate-300 font-medium">Date Due</th>
+          <th class="text-left px-4 py-3 text-slate-600 dark:text-slate-300 font-medium">Status</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+        {% for order in data.orders %}
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/50 {% if order.status == 'overdue' %}bg-red-50 dark:bg-red-900/10{% endif %}">
+          <td class="px-4 py-3 text-slate-700 dark:text-slate-300">#{{ order.pk }}</td>
+          <td class="px-4 py-3 text-slate-700 dark:text-slate-300">{{ order.customer.name }}</td>
+          <td class="px-4 py-3 text-slate-500 dark:text-slate-400">
+            {% for item in order.line_items.all %}
+              {{ item.quantity }}x {{ item.tent_type.name }}{% if not forloop.last %}, {% endif %}
             {% endfor %}
-        </tbody>
+          </td>
+          <td class="px-4 py-3 text-slate-700 dark:text-slate-300">{{ order.date_out|date:"M j, Y" }}</td>
+          <td class="px-4 py-3 text-slate-700 dark:text-slate-300">{{ order.date_due|date:"M j, Y" }}</td>
+          <td class="px-4 py-3">
+            <span class="{% if order.status == 'overdue' %}text-red-600 dark:text-red-400 font-semibold{% else %}text-slate-700 dark:text-slate-300{% endif %}">
+              {{ order.get_status_display }}
+            </span>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="px-4 py-8 text-center text-slate-400">
+            No tents currently out.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
     </table>
+  </div>
 </div>
 {% endblock %}

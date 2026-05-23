@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — A5 Services</title>
+  <script>
+    const _t = localStorage.getItem('theme') || 'light';
+    if (_t === 'dark') document.documentElement.classList.add('dark');
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] } } } }</script>
+</head>
+<body class="min-h-screen bg-slate-100 dark:bg-slate-900 font-sans flex items-center justify-center px-4">
+  <div class="w-full max-w-sm bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-8">
+    <div class="text-center mb-8">
+      <span class="font-bold text-2xl text-slate-900 dark:text-white">A5<span class="text-amber-500">·</span>Services</span>
+      <p class="text-sm text-slate-400 mt-1">Staff sign in</p>
+    </div>
+    {% if form.errors %}
+    <div class="mb-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-xl px-4 py-3 text-sm text-red-600 dark:text-red-400">
+      Invalid username or password.
+    </div>
+    {% endif %}
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Username</label>
+        <input type="text" name="username" autofocus
+          class="w-full border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-2.5 bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Password</label>
+        <input type="password" name="password"
+          class="w-full border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-2.5 bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+      </div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit"
+        class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl transition-colors">
+        Sign In
+      </button>
+    </form>
+  </div>
+  <script src="{% static 'js/theme.js' %}"></script>
+</body>
+</html>

@@ -1,59 +1,51 @@
 {% extends 'core/base.html' %}
-{% block title %}Staff Sales{% endblock %}
+{% block title %}Staff Sales — A5 Services{% endblock %}
 {% block content %}
-<div class="flex items-center justify-between mb-6">
-    <h1 class="text-2xl font-bold text-gray-800">Staff Sales</h1>
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+  <h1 class="font-serif text-2xl font-bold text-slate-800 dark:text-white">Staff Sales</h1>
+  <form method="get" class="flex items-center gap-2 text-sm flex-wrap">
+    <input type="date" name="date_from" value="{{ date_from }}"
+      class="border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-1.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-400">
+    <span class="text-slate-400">→</span>
+    <input type="date" name="date_to" value="{{ date_to }}"
+      class="border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-1.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-400">
+    <button type="submit"
+      class="bg-primary-500 hover:bg-primary-600 text-white px-4 py-1.5 rounded-lg font-semibold transition-colors">Filter</button>
     <a href="?date_from={{ date_from }}&date_to={{ date_to }}&export=csv"
-       class="bg-green-600 hover:bg-green-700 text-white text-sm font-medium px-4 py-2 rounded">
-        Export CSV
-    </a>
+      class="border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 px-3 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">Export CSV ↓</a>
+  </form>
 </div>
 
-<form method="get" class="bg-white rounded-lg shadow-sm p-4 mb-6 flex flex-wrap gap-4 items-end">
-    <div>
-        <label class="block text-xs text-gray-500 mb-1">From</label>
-        <input type="date" name="date_from" value="{{ date_from }}"
-               class="border border-gray-300 rounded px-3 py-2 text-sm">
-    </div>
-    <div>
-        <label class="block text-xs text-gray-500 mb-1">To</label>
-        <input type="date" name="date_to" value="{{ date_to }}"
-               class="border border-gray-300 rounded px-3 py-2 text-sm">
-    </div>
-    <button type="submit"
-            class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded">
-        Filter
-    </button>
-</form>
-
-<div class="bg-white rounded-lg shadow-sm overflow-hidden">
+<div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+  <div class="overflow-x-auto">
     <table class="w-full text-sm">
-        <thead class="bg-gray-50 border-b">
-            <tr>
-                <th class="text-left px-4 py-3 text-gray-600 font-medium">Username</th>
-                <th class="text-left px-4 py-3 text-gray-600 font-medium">Name</th>
-                <th class="text-right px-4 py-3 text-gray-600 font-medium">Transactions</th>
-                <th class="text-right px-4 py-3 text-gray-600 font-medium">Total</th>
-            </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-100">
-            {% for row in rows %}
-            <tr class="hover:bg-gray-50">
-                <td class="px-4 py-3">{{ row.staff__username|default:"(no staff)" }}</td>
-                <td class="px-4 py-3 text-gray-500">
-                    {{ row.staff__first_name }} {{ row.staff__last_name }}
-                </td>
-                <td class="px-4 py-3 text-right">{{ row.count }}</td>
-                <td class="px-4 py-3 text-right font-medium">&#8369;{{ row.total|floatformat:2 }}</td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="4" class="px-4 py-8 text-center text-gray-400">
-                    No transactions in this date range.
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
+      <thead class="bg-slate-50 dark:bg-slate-700">
+        <tr>
+          <th class="text-left px-4 py-3 text-slate-600 dark:text-slate-300 font-medium">Username</th>
+          <th class="text-left px-4 py-3 text-slate-600 dark:text-slate-300 font-medium">Name</th>
+          <th class="text-right px-4 py-3 text-slate-600 dark:text-slate-300 font-medium">Transactions</th>
+          <th class="text-right px-4 py-3 text-slate-600 dark:text-slate-300 font-medium">Total</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+        {% for row in rows %}
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/50">
+          <td class="px-4 py-3 text-slate-700 dark:text-slate-300">{{ row.staff__username|default:"(no staff)" }}</td>
+          <td class="px-4 py-3 text-slate-500 dark:text-slate-400">
+            {{ row.staff__first_name }} {{ row.staff__last_name }}
+          </td>
+          <td class="px-4 py-3 text-right font-mono text-slate-700 dark:text-slate-300">{{ row.count }}</td>
+          <td class="px-4 py-3 text-right font-mono font-medium text-slate-900 dark:text-white">&#8369;{{ row.total|floatformat:2 }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4" class="px-4 py-8 text-center text-slate-400">
+            No transactions in this date range.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
     </table>
+  </div>
 </div>
 {% endblock %}

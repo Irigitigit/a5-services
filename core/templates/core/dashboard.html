@@ -1,53 +1,77 @@
 {% extends 'core/base.html' %}
-{% block title %}Dashboard — Business Management{% endblock %}
+{% block title %}Dashboard — A5 Services{% endblock %}
 {% block content %}
-<h1 class="text-2xl font-bold text-gray-800 mb-6">Dashboard — Today's Summary</h1>
+<h1 class="font-serif text-2xl font-bold text-slate-800 dark:text-white mb-2">Dashboard</h1>
+<p class="text-sm text-slate-400 mb-6">Today's summary</p>
 
-<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-    <div class="bg-white rounded-lg shadow-sm p-4">
-        <p class="text-xs text-gray-500 uppercase tracking-wide">Today's Sales</p>
-        <p class="text-2xl font-bold text-gray-900 mt-1">₱{{ stats.today_total|floatformat:2 }}</p>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+  <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-4 border border-slate-100 dark:border-slate-700">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="text-amber-500 text-lg">💰</span>
+      <p class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide font-semibold">Today's Sales</p>
     </div>
-    <div class="bg-white rounded-lg shadow-sm p-4">
-        <p class="text-xs text-gray-500 uppercase tracking-wide">Rental Sales</p>
-        <p class="text-2xl font-bold text-blue-600 mt-1">₱{{ stats.rental_total|floatformat:2 }}</p>
+    <p class="text-2xl font-bold text-slate-900 dark:text-white">₱{{ stats.today_total|floatformat:2 }}</p>
+  </div>
+  <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-4 border border-slate-100 dark:border-slate-700">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="text-blue-500 text-lg">🏕️</span>
+      <p class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide font-semibold">Rental Sales</p>
     </div>
-    <div class="bg-white rounded-lg shadow-sm p-4">
-        <p class="text-xs text-gray-500 uppercase tracking-wide">Printing Sales</p>
-        <p class="text-2xl font-bold text-green-600 mt-1">₱{{ stats.printing_total|floatformat:2 }}</p>
+    <p class="text-2xl font-bold text-blue-600 dark:text-blue-400">₱{{ stats.rental_total|floatformat:2 }}</p>
+  </div>
+  <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-4 border border-slate-100 dark:border-slate-700">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="text-green-500 text-lg">🖨️</span>
+      <p class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide font-semibold">Printing Sales</p>
     </div>
-    <div class="bg-white rounded-lg shadow-sm p-4">
-        <p class="text-xs text-gray-500 uppercase tracking-wide">Pending Jobs</p>
-        <p class="text-2xl font-bold text-yellow-600 mt-1">{{ stats.pending_jobs }}</p>
+    <p class="text-2xl font-bold text-green-600 dark:text-green-400">₱{{ stats.printing_total|floatformat:2 }}</p>
+  </div>
+  <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-4 border border-slate-100 dark:border-slate-700">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="text-yellow-500 text-lg">⏳</span>
+      <p class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide font-semibold">Pending Jobs</p>
     </div>
+    <p class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{{ stats.pending_jobs }}</p>
+  </div>
 </div>
 
-<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-    <div class="bg-white rounded-lg shadow-sm p-4">
-        <p class="text-xs text-gray-500 uppercase tracking-wide">Tents Currently Out</p>
-        <p class="text-2xl font-bold text-orange-600 mt-1">{{ stats.tents_out }}</p>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+  <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-4 border border-slate-100 dark:border-slate-700">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="text-orange-500 text-lg">🏕️</span>
+      <p class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide font-semibold">Tents Out</p>
     </div>
-    <div class="bg-white rounded-lg shadow-sm p-4">
-        <p class="text-xs text-gray-500 uppercase tracking-wide">Open Inquiries</p>
-        <p class="text-2xl font-bold text-purple-600 mt-1">
-            <a href="{% url 'website:inquiry_list' %}?status=new" class="hover:underline">{{ stats.open_inquiries }}</a>
-        </p>
+    <p class="text-2xl font-bold text-orange-600 dark:text-orange-400">{{ stats.tents_out }}</p>
+  </div>
+  <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-4 border border-slate-100 dark:border-slate-700">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="text-purple-500 text-lg">💬</span>
+      <p class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide font-semibold">Open Inquiries</p>
     </div>
+    <p class="text-2xl font-bold text-purple-600 dark:text-purple-400">
+      <a href="{% url 'website:inquiry_list' %}?status=new" class="hover:underline">{{ stats.open_inquiries }}</a>
+    </p>
+  </div>
 </div>
 
-<div class="bg-white rounded-lg shadow-sm p-4">
-    <h2 class="text-sm font-semibold text-gray-700 mb-3">Recent Activity</h2>
-    {% if stats.recent_activity %}
-    <ul class="divide-y divide-gray-100 text-sm">
-        {% for log in stats.recent_activity %}
-        <li class="py-2 flex justify-between gap-4">
-            <span class="text-gray-700">{{ log.action }}{% if log.detail %} — {{ log.detail|truncatechars:60 }}{% endif %}</span>
-            <span class="text-gray-400 text-xs whitespace-nowrap">{{ log.timestamp|date:"M j, H:i" }}{% if log.user %} · {{ log.user.username }}{% endif %}</span>
-        </li>
-        {% endfor %}
-    </ul>
-    {% else %}
-    <p class="text-sm text-gray-400">No recent activity.</p>
-    {% endif %}
+<div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 p-5">
+  <h2 class="text-sm font-bold text-slate-700 dark:text-slate-300 mb-4 uppercase tracking-wide">Recent Activity</h2>
+  {% if stats.recent_activity %}
+  <ul class="space-y-3">
+    {% for log in stats.recent_activity %}
+    <li class="flex items-start justify-between gap-4 border-b border-slate-50 dark:border-slate-700 pb-3 last:border-0 last:pb-0">
+      <div class="flex items-start gap-3">
+        <div class="w-1.5 h-1.5 mt-2 rounded-full bg-amber-400 shrink-0"></div>
+        <span class="text-sm text-slate-700 dark:text-slate-300">
+          {{ log.action }}{% if log.detail %} — <span class="text-slate-500">{{ log.detail|truncatechars:60 }}</span>{% endif %}
+        </span>
+      </div>
+      <span class="text-xs text-slate-400 whitespace-nowrap shrink-0">{{ log.timestamp|date:"M j, H:i" }}{% if log.user %} · {{ log.user.username }}{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="text-sm text-slate-400">No recent activity.</p>
+  {% endif %}
 </div>
 {% endblock %}
