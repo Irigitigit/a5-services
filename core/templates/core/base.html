@@ -1,37 +1,145 @@
+{% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Business Management{% endblock %}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}A5 Services Admin{% endblock %}</title>
+
+  <script>
+    const _t = localStorage.getItem('theme') || 'light';
+    if (_t === 'dark') document.documentElement.classList.add('dark');
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Lora:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            serif: ['Lora', 'serif'],
+          },
+          colors: {
+            primary: {
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706',
+              700: '#B45309',
+            },
+          },
+        },
+      },
+    };
+  </script>
 </head>
-<body class="min-h-screen bg-gray-100">
-    <nav class="bg-white shadow-sm border-b border-gray-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-wrap justify-between items-center h-14 gap-4">
-                <div class="flex items-center gap-5 text-sm flex-wrap">
-                    <a href="{% url 'core:dashboard' %}" class="font-bold text-gray-900 text-base">BizMgmt</a>
-                    <a href="{% url 'core:dashboard' %}" class="text-gray-600 hover:text-blue-600">Dashboard</a>
-                    {% if request.user.role == 'admin' %}
-                    <a href="{% url 'core:report_sales' %}" class="text-gray-600 hover:text-blue-600">Sales</a>
-                    <a href="{% url 'core:report_products' %}" class="text-gray-600 hover:text-blue-600">Products</a>
-                    <a href="{% url 'core:report_staff' %}" class="text-gray-600 hover:text-blue-600">Staff</a>
-                    <a href="{% url 'core:report_balances' %}" class="text-gray-600 hover:text-blue-600">Balances</a>
-                    <a href="{% url 'core:report_tents' %}" class="text-gray-600 hover:text-blue-600">Tents</a>
-                    <a href="{% url 'core:report_inquiries' %}" class="text-gray-600 hover:text-blue-600">Inquiries</a>
-                    <a href="/admin/" class="text-blue-600 hover:underline">Admin</a>
-                    {% endif %}
-                </div>
-                <div class="flex items-center gap-4 text-sm text-gray-600">
-                    <span>{{ request.user.username }}</span>
-                    <a href="{% url 'logout' %}" class="hover:text-gray-900">Logout</a>
-                </div>
-            </div>
-        </div>
+<body class="bg-slate-100 dark:bg-slate-950 font-sans min-h-screen">
+
+  <div id="sidebar-overlay" class="hidden fixed inset-0 z-20 bg-black/40 md:hidden" onclick="closeSidebar()"></div>
+
+  <aside id="sidebar"
+    class="fixed top-0 left-0 h-full w-56 bg-slate-800 dark:bg-slate-900 flex flex-col z-30
+           -translate-x-full md:translate-x-0 transition-transform duration-200">
+
+    <div class="px-5 py-4 border-b border-slate-700">
+      <span class="font-bold text-white text-lg font-sans">A5<span class="text-amber-400">·</span>Services</span>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1 text-sm">
+
+      <p class="px-2 text-xs uppercase tracking-widest text-slate-500 mb-1 mt-2">Overview</p>
+      <a href="{% url 'core:dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+        📊 Dashboard
+      </a>
+
+      <p class="px-2 text-xs uppercase tracking-widest text-slate-500 mb-1 mt-4">Operations</p>
+      <a href="{% url 'website:inquiry_list' %}" class="sidebar-link {% if 'inquiry_list' in request.resolver_match.url_name|default:'' %}active{% endif %}">
+        💬 Inquiries
+      </a>
+
+      <p class="px-2 text-xs uppercase tracking-widest text-slate-500 mb-1 mt-4">Reports</p>
+      <a href="{% url 'core:report_sales' %}" class="sidebar-link {% if request.resolver_match.url_name == 'report_sales' %}active{% endif %}">
+        💰 Sales
+      </a>
+      <a href="{% url 'core:report_products' %}" class="sidebar-link {% if request.resolver_match.url_name == 'report_products' %}active{% endif %}">
+        📦 Products
+      </a>
+      <a href="{% url 'core:report_staff' %}" class="sidebar-link {% if request.resolver_match.url_name == 'report_staff' %}active{% endif %}">
+        👤 Staff
+      </a>
+      <a href="{% url 'core:report_balances' %}" class="sidebar-link {% if request.resolver_match.url_name == 'report_balances' %}active{% endif %}">
+        ⚖️ Balances
+      </a>
+      <a href="{% url 'core:report_tents' %}" class="sidebar-link {% if request.resolver_match.url_name == 'report_tents' %}active{% endif %}">
+        🏕️ Tents
+      </a>
+      <a href="{% url 'core:report_inquiries' %}" class="sidebar-link {% if request.resolver_match.url_name == 'report_inquiries' %}active{% endif %}">
+        📋 Inq. Report
+      </a>
+
+      <p class="px-2 text-xs uppercase tracking-widest text-slate-500 mb-1 mt-4">System</p>
+      <a href="/admin/" class="sidebar-link">⚙️ Admin Panel</a>
+
     </nav>
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {% block content %}{% endblock %}
-    </main>
+
+    <div class="border-t border-slate-700 px-4 py-3 space-y-2 text-sm">
+      <p class="text-slate-400 truncate">👤 {{ request.user.username }}</p>
+      <button id="theme-toggle" aria-label="Toggle dark mode"
+        class="flex items-center gap-2 text-slate-400 hover:text-amber-400 transition-colors w-full text-left">
+        <span class="icon-sun hidden">☀️</span>
+        <span class="icon-moon">🌙</span>
+        <span class="text-xs">Toggle dark mode</span>
+      </button>
+      <a href="{% url 'account_logout' %}" class="block text-slate-400 hover:text-slate-200 transition-colors">↩ Logout</a>
+    </div>
+  </aside>
+
+  <div class="md:ml-56 min-h-screen flex flex-col">
+    <div class="md:hidden flex items-center gap-3 bg-slate-800 px-4 py-3">
+      <button onclick="openSidebar()" class="text-white text-xl">☰</button>
+      <span class="text-white font-bold">A5<span class="text-amber-400">·</span>Services</span>
+    </div>
+    <main class="flex-1 p-6">{% block content %}{% endblock %}</main>
+  </div>
+
+  <style>
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      color: rgb(148 163 184);
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+      border-left: 2px solid transparent;
+    }
+    .sidebar-link:hover {
+      background: rgb(51 65 85 / 0.5);
+      color: rgb(226 232 240);
+    }
+    .sidebar-link.active {
+      color: rgb(251 191 36);
+      border-left-color: rgb(251 191 36);
+      background: rgb(51 65 85 / 0.3);
+    }
+  </style>
+
+  <script>
+    function openSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebar-overlay').classList.remove('hidden');
+    }
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebar-overlay').classList.add('hidden');
+    }
+  </script>
+  <script src="{% static 'js/theme.js' %}"></script>
 </body>
 </html>
