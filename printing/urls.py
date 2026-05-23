@@ -31,4 +31,12 @@ urlpatterns = [
     # Variant delete: GET confirm, POST delete
     path('services/<int:service_pk>/variants/<int:vpk>/delete/',
          views.variant_delete, name='variant_delete'),
+
+    # ── Print job POS ─────────────────────────────────────────────────────────
+    path('print-jobs/',                        views.print_job_list,    name='print_job_list'),
+    path('print-jobs/new/',                    views.print_job_new,     name='print_job_new'),
+    path('print-jobs/<int:pk>/',               views.print_job_detail,  name='print_job_detail'),
+    path('print-jobs/<int:pk>/pay/',           views.print_job_pay,     name='print_job_pay'),
+    path('print-jobs/<int:pk>/receipt/',       views.print_job_receipt, name='print_job_receipt'),
+    path('print-jobs/<int:pk>/status/',        views.print_job_status,  name='print_job_status'),
 ]
