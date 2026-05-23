@@ -1,31 +1,98 @@
+{% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Tent & Print Services{% endblock %}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}A5 Services{% endblock %}</title>
+
+  {# Prevent dark mode flash #}
+  <script>
+    const _t = localStorage.getItem('theme') || 'light';
+    if (_t === 'dark') document.documentElement.classList.add('dark');
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Lora:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            serif: ['Lora', 'serif'],
+          },
+          colors: {
+            primary: {
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706',
+              700: '#B45309',
+            },
+          },
+        },
+      },
+    };
+  </script>
 </head>
-<body class="min-h-screen bg-gray-50">
-    <nav class="bg-white shadow-sm border-b border-gray-200">
-        <div class="max-w-5xl mx-auto px-4 flex justify-between items-center h-14 text-sm">
-            <div class="flex items-center gap-6">
-                <a href="{% url 'website:landing' %}" class="font-bold text-gray-900 text-base">Tent & Print</a>
-                <a href="{% url 'website:services' %}" class="text-gray-600 hover:text-blue-600">Services</a>
-                <a href="{% url 'website:contact' %}" class="text-gray-600 hover:text-blue-600">Contact</a>
-            </div>
-            <div class="flex items-center gap-4 text-gray-600">
-                {% if request.user.is_authenticated and request.user.role == 'customer' %}
-                    <a href="{% url 'website:inquiry_mine' %}" class="hover:text-blue-600">My Inquiries</a>
-                    <a href="{% url 'account_logout' %}" class="hover:text-gray-900">Sign out</a>
-                {% else %}
-                    <a href="/accounts/google/login/" class="hover:text-blue-600">Sign in with Google</a>
-                {% endif %}
-            </div>
-        </div>
+<body class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-sans min-h-screen">
+
+  {# Mobile menu overlay #}
+  <div id="mobile-menu" class="hidden fixed inset-0 z-40 bg-white dark:bg-slate-900 p-6 md:hidden">
+    <button onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="mb-6 text-slate-500">✕ Close</button>
+    <nav class="flex flex-col gap-4 text-lg font-semibold">
+      <a href="{% url 'website:landing' %}" class="text-slate-700 dark:text-slate-200 hover:text-primary-500">Home</a>
+      <a href="{% url 'website:services' %}" class="text-slate-700 dark:text-slate-200 hover:text-primary-500">Services</a>
+      <a href="{% url 'website:contact' %}" class="text-slate-700 dark:text-slate-200 hover:text-primary-500">Contact</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'website:inquiry_mine' %}" class="text-slate-700 dark:text-slate-200 hover:text-primary-500">My Inquiries</a>
+        <a href="{% url 'account_logout' %}" class="text-slate-500">Sign out</a>
+      {% else %}
+        <a href="{% url 'account_login' %}" class="text-slate-700 dark:text-slate-200 hover:text-primary-500">Sign in with Google</a>
+      {% endif %}
     </nav>
-    <main class="max-w-5xl mx-auto px-4 py-8">
-        {% block content %}{% endblock %}
-    </main>
+  </div>
+
+  {# Top nav #}
+  <header class="sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+      <a href="{% url 'website:landing' %}" class="font-bold text-xl text-slate-900 dark:text-white font-sans">
+        A5<span class="text-primary-500">·</span>Services
+      </a>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-semibold">
+        <a href="{% url 'website:services' %}" class="text-slate-600 dark:text-slate-300 hover:text-primary-500 transition-colors">Services</a>
+        <a href="{% url 'website:contact' %}" class="text-slate-600 dark:text-slate-300 hover:text-primary-500 transition-colors">Contact</a>
+      </nav>
+      <div class="flex items-center gap-3">
+        <button id="theme-toggle" aria-label="Toggle dark mode"
+          class="w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:text-primary-500 transition-colors">
+          <span class="icon-sun hidden">☀️</span>
+          <span class="icon-moon">🌙</span>
+        </button>
+        {% if user.is_authenticated %}
+          <a href="{% url 'website:inquiry_mine' %}" class="hidden md:inline text-sm text-slate-600 dark:text-slate-300 hover:text-primary-500">My Inquiries</a>
+          <a href="{% url 'account_logout' %}" class="hidden md:inline text-sm text-slate-400 hover:text-slate-600">Sign out</a>
+        {% else %}
+          <a href="{% url 'account_login' %}" class="hidden md:inline text-sm font-semibold bg-primary-500 hover:bg-primary-600 text-white px-4 py-1.5 rounded-full transition-colors">Sign in</a>
+        {% endif %}
+        <button onclick="document.getElementById('mobile-menu').classList.remove('hidden')"
+          class="md:hidden w-8 h-8 flex items-center justify-center text-slate-500">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="border-t border-slate-100 dark:border-slate-800 mt-16 py-8">
+    <div class="max-w-5xl mx-auto px-4 text-center text-sm text-slate-400">
+      &copy; {% now "Y" %} A5 Services — Tent Rentals &amp; Printing Services
+    </div>
+  </footer>
+
+  <script src="{% static 'js/theme.js' %}"></script>
 </body>
 </html>
