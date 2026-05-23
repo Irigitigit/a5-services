@@ -1,36 +1,59 @@
 {% extends 'website/base.html' %}
-{% block title %}Inquiry — {{ inquiry.get_service_interested_display }}{% endblock %}
+{% block title %}Inquiry — A5 Services{% endblock %}
 {% block content %}
-<div class="max-w-2xl mx-auto">
-    <a href="{% url 'website:inquiry_mine' %}" class="text-sm text-gray-500 hover:text-gray-900">← My Inquiries</a>
-    <div class="flex justify-between items-start mt-3 mb-6">
-        <div>
-            <h1 class="text-xl font-bold text-gray-900">{{ inquiry.get_service_interested_display }}</h1>
-            <p class="text-gray-500 text-sm">Submitted {{ inquiry.created_at|date:"M j, Y" }}</p>
-        </div>
-        <span class="px-3 py-1 rounded-full text-sm font-medium
-            {% if inquiry.status == 'new' %}bg-yellow-100 text-yellow-800
-            {% elif inquiry.status == 'contacted' %}bg-blue-100 text-blue-800
-            {% elif inquiry.status == 'converted' %}bg-green-100 text-green-800
-            {% else %}bg-gray-100 text-gray-600{% endif %}">
-            {{ inquiry.get_status_display }}
-        </span>
+<div class="max-w-2xl mx-auto px-4 py-12">
+  <a href="{% url 'website:inquiry_mine' %}" class="text-sm text-slate-400 hover:text-primary-500 mb-6 inline-block">← Back to inquiries</a>
+
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="font-serif text-xl font-bold text-slate-900 dark:text-white">{{ inquiry.subject|default:"Inquiry" }}</h1>
+    <span class="px-3 py-1 rounded-full text-xs font-semibold
+      {% if inquiry.status == 'new' %}bg-amber-100 text-amber-700
+      {% elif inquiry.status == 'contacted' %}bg-blue-100 text-blue-700
+      {% elif inquiry.status == 'converted' %}bg-green-100 text-green-700
+      {% else %}bg-slate-100 text-slate-500{% endif %}">
+      {{ inquiry.get_status_display }}
+    </span>
+  </div>
+
+  <div class="space-y-4 mb-8">
+    {# Initial inquiry message — customer = right side #}
+    <div class="flex justify-end">
+      <div class="max-w-xs md:max-w-sm bg-amber-50 dark:bg-amber-900/20 rounded-2xl rounded-tr-sm px-4 py-3">
+        <p class="text-sm text-slate-800 dark:text-slate-200">{{ inquiry.message }}</p>
+        <p class="text-xs text-slate-400 mt-1 text-right">{{ inquiry.created_at|date:"M j, H:i" }}</p>
+      </div>
     </div>
 
-    <div class="space-y-4">
-        {% for msg in thread %}
-        <div class="{% if msg.sender == 'staff' %}ml-8 border-l-4 border-blue-200 pl-4{% endif %} bg-white rounded-lg shadow-sm p-4">
-            <div class="flex justify-between text-xs text-gray-400 mb-2">
-                <span class="font-medium {% if msg.sender == 'staff' %}text-blue-600{% else %}text-gray-600{% endif %}">
-                    {% if msg.sender == 'staff' %}Staff{% else %}You{% endif %}
-                </span>
-                <span>{{ msg.created_at|date:"M j, H:i" }}</span>
-            </div>
-            <p class="text-gray-800 text-sm whitespace-pre-wrap">{{ msg.body }}</p>
+    {% for reply in replies %}
+      {% if reply.author.role == 'customer' %}
+      <div class="flex justify-end">
+        <div class="max-w-xs md:max-w-sm bg-amber-50 dark:bg-amber-900/20 rounded-2xl rounded-tr-sm px-4 py-3">
+          <p class="text-sm text-slate-800 dark:text-slate-200">{{ reply.body }}</p>
+          <p class="text-xs text-slate-400 mt-1 text-right">{{ reply.created_at|date:"M j, H:i" }}</p>
         </div>
-        {% empty %}
-        <p class="text-gray-400 text-sm italic">No messages yet. We'll be in touch soon.</p>
-        {% endfor %}
-    </div>
+      </div>
+      {% else %}
+      <div class="flex justify-start">
+        <div class="max-w-xs md:max-w-sm bg-slate-100 dark:bg-slate-700 rounded-2xl rounded-tl-sm px-4 py-3">
+          <p class="text-xs font-semibold text-slate-500 mb-1">A5 Services</p>
+          <p class="text-sm text-slate-800 dark:text-slate-200">{{ reply.body }}</p>
+          <p class="text-xs text-slate-400 mt-1">{{ reply.created_at|date:"M j, H:i" }}</p>
+        </div>
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  {% if can_reply %}
+  <form method="post" class="space-y-3">
+    {% csrf_token %}
+    <textarea name="body" rows="3" placeholder="Write a reply…"
+      class="w-full border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-2.5 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-400"></textarea>
+    <button type="submit"
+      class="bg-primary-500 hover:bg-primary-600 text-white font-semibold px-5 py-2 rounded-xl text-sm transition-colors">
+      Send Reply
+    </button>
+  </form>
+  {% endif %}
 </div>
 {% endblock %}
