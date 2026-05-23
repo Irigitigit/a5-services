@@ -41,6 +41,22 @@ class ReceiptAdmin(admin.ModelAdmin):
     list_display    = ('receipt_number', 'transaction', 'issued_at', 'emailed')
     readonly_fields = ('receipt_number', 'issued_at', 'created_at', 'updated_at')
     list_filter     = ('emailed',)
+    actions         = ['send_receipt_email_action']
+
+    @admin.action(description='Send receipt PDF by email')
+    def send_receipt_email_action(self, request, queryset):
+        from .services import send_receipt_email
+        sent = 0
+        for receipt in queryset:
+            try:
+                send_receipt_email(receipt)
+                receipt.emailed = True
+                receipt.save(update_fields=['emailed'])
+                sent += 1
+            except Exception as e:
+                self.message_user(request, f"Failed to send {receipt.receipt_number}: {e}", level='error')
+        if sent:
+            self.message_user(request, f"Sent {sent} receipt(s) successfully.")
 
 
 @admin.register(ActivityLog)

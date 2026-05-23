@@ -1,8 +1,11 @@
+from decimal import Decimal
+from unittest.mock import patch
+
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from core.models import User
+from core.models import User, Customer, Transaction, Receipt
 
 
 def _make_admin(**kwargs):
@@ -230,3 +233,52 @@ class InquiryReportViewTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn('text/csv', response['Content-Type'])
         self.assertIn('inquiry_funnel.csv', response['Content-Disposition'])
+
+
+class ReceiptPDFViewTest(TestCase):
+    def setUp(self):
+        self.staff_user = User.objects.create_user(
+            username='staff_rcpt', password='pass123', role='staff'
+        )
+        self.admin_user = User.objects.create_user(
+            username='admin_rcpt', password='pass123', role='admin'
+        )
+        self.customer_user = User.objects.create_user(
+            username='cust_rcpt', password='pass123', role='customer'
+        )
+        self.customer = Customer.objects.create(name='Test Receipt Customer', phone='09170000099')
+        self.txn = Transaction.objects.create(
+            business=Transaction.Business.PRINTING,
+            subtotal=Decimal('100.00'),
+            tax_amount=Decimal('0.00'),
+            total=Decimal('100.00'),
+        )
+        self.receipt = Receipt.objects.create(
+            transaction=self.txn,
+            receipt_number='R-TEST-777',
+        )
+
+    def test_redirect_if_not_logged_in(self):
+        response = self.client.get(reverse('core:receipt_pdf', args=['R-TEST-777']))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('/login', response['Location'])
+
+    def test_customer_gets_403(self):
+        self.client.login(username='cust_rcpt', password='pass123')
+        response = self.client.get(reverse('core:receipt_pdf', args=['R-TEST-777']))
+        self.assertEqual(response.status_code, 403)
+
+    @patch('core.services.generate_receipt_pdf', return_value=b'%PDF-1.4 fake')
+    def test_staff_can_view_pdf(self, mock_gen):
+        self.client.login(username='staff_rcpt', password='pass123')
+        response = self.client.get(reverse('core:receipt_pdf', args=['R-TEST-777']))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'application/pdf')
+
+    @patch('core.services.generate_receipt_pdf', return_value=b'%PDF-1.4 fake')
+    def test_download_param_sets_attachment_disposition(self, mock_gen):
+        self.client.login(username='admin_rcpt', password='pass123')
+        response = self.client.get(
+            reverse('core:receipt_pdf', args=['R-TEST-777']) + '?download=1'
+        )
+        self.assertIn('attachment', response.get('Content-Disposition', ''))
