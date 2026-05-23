@@ -1,0 +1,116 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ action_label }} — A5 Services{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+
+  <!-- Breadcrumb + header -->
+  <div>
+    <nav class="text-xs text-slate-500 dark:text-slate-400 mb-2">
+      <a href="{% url 'printing:service_list' %}" class="hover:text-amber-500">Services</a>
+      {% if service %}
+      <span class="mx-1">/</span>
+      <a href="{% url 'printing:service_detail' service.pk %}" class="hover:text-amber-500">{{ service.name }}</a>
+      {% endif %}
+      <span class="mx-1">/</span>
+      <span>{{ action_label }}</span>
+    </nav>
+    <h1 class="text-2xl font-bold text-slate-900 dark:text-white">{{ action_label }}</h1>
+  </div>
+
+  <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-6">
+    <form method="post" action="{{ submit_url }}">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+      <div class="mb-4 px-4 py-3 rounded-lg bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300 text-sm">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="space-y-5">
+
+        <!-- Name -->
+        <div>
+          <label for="{{ form.name.id_for_label }}"
+                 class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            Service Name <span class="text-red-500">*</span>
+          </label>
+          <input type="text" name="name" id="{{ form.name.id_for_label }}"
+                 value="{{ form.name.value|default:'' }}"
+                 class="w-full border border-slate-200 dark:border-slate-600 rounded-lg px-4 py-2.5 text-sm
+                        bg-white dark:bg-slate-700 text-slate-900 dark:text-white
+                        focus:outline-none focus:ring-2 focus:ring-primary-400 transition
+                        {% if form.name.errors %}border-red-400{% endif %}">
+          {% if form.name.errors %}<p class="mt-1 text-xs text-red-500">{{ form.name.errors.0 }}</p>{% endif %}
+        </div>
+
+        <!-- Category + Unit -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label for="{{ form.category.id_for_label }}"
+                   class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              Category <span class="text-red-500">*</span>
+            </label>
+            <select name="category" id="{{ form.category.id_for_label }}"
+                    class="w-full border border-slate-200 dark:border-slate-600 rounded-lg px-4 py-2.5 text-sm
+                           bg-white dark:bg-slate-700 text-slate-900 dark:text-white
+                           focus:outline-none focus:ring-2 focus:ring-primary-400 transition">
+              <option value="">— Select —</option>
+              {% for val, label in form.fields.category.choices %}
+              {% if val %}
+              <option value="{{ val }}" {% if form.category.value == val %}selected{% endif %}>{{ label }}</option>
+              {% endif %}
+              {% endfor %}
+            </select>
+            {% if form.category.errors %}<p class="mt-1 text-xs text-red-500">{{ form.category.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label for="{{ form.unit.id_for_label }}"
+                   class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              Billing Unit <span class="text-red-500">*</span>
+            </label>
+            <select name="unit" id="{{ form.unit.id_for_label }}"
+                    class="w-full border border-slate-200 dark:border-slate-600 rounded-lg px-4 py-2.5 text-sm
+                           bg-white dark:bg-slate-700 text-slate-900 dark:text-white
+                           focus:outline-none focus:ring-2 focus:ring-primary-400 transition">
+              <option value="">— Select —</option>
+              {% for val, label in form.fields.unit.choices %}
+              {% if val %}
+              <option value="{{ val }}" {% if form.unit.value == val %}selected{% endif %}>{{ label }}</option>
+              {% endif %}
+              {% endfor %}
+            </select>
+            {% if form.unit.errors %}<p class="mt-1 text-xs text-red-500">{{ form.unit.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+
+        <!-- Is Active -->
+        <div class="flex items-center gap-3">
+          <input type="checkbox" name="is_active" id="{{ form.is_active.id_for_label }}"
+                 {% if form.is_active.value %}checked{% endif %}
+                 class="w-4 h-4 accent-amber-500">
+          <label for="{{ form.is_active.id_for_label }}"
+                 class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+            Active (visible on public services page)
+          </label>
+        </div>
+
+      </div>
+
+      <div class="flex items-center gap-3 mt-8 pt-5 border-t border-slate-100 dark:border-slate-700">
+        <button type="submit"
+                class="bg-primary-500 hover:bg-primary-600 text-white font-semibold px-6 py-2.5 rounded-lg text-sm transition-colors">
+          {{ action_label }}
+        </button>
+        <a href="{{ cancel_url }}"
+           class="text-sm font-semibold text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition-colors">
+          Cancel
+        </a>
+      </div>
+
+    </form>
+  </div>
+
+</div>
+{% endblock %}

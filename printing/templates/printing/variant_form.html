@@ -1,0 +1,173 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ action_label }} — {{ service.name }} — A5 Services{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+
+  <!-- Breadcrumb + header -->
+  <div>
+    <nav class="text-xs text-slate-500 dark:text-slate-400 mb-2">
+      <a href="{% url 'printing:service_list' %}" class="hover:text-amber-500">Services</a>
+      <span class="mx-1">/</span>
+      <a href="{% url 'printing:service_detail' service.pk %}" class="hover:text-amber-500">{{ service.name }}</a>
+      <span class="mx-1">/</span>
+      <span>{% if variant %}{{ variant.label }}{% else %}New Variant{% endif %}</span>
+    </nav>
+    <h1 class="text-2xl font-bold text-slate-900 dark:text-white">{{ action_label }}</h1>
+    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Service: <strong>{{ service.name }}</strong></p>
+  </div>
+
+  <!-- Variant form -->
+  <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-6">
+    <form method="post" action="{{ submit_url }}">
+      {% csrf_token %}
+      {{ formset.management_form }}
+
+      {% if form.non_field_errors %}
+      <div class="mb-4 px-4 py-3 rounded-lg bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300 text-sm">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+      </div>
+      {% endif %}
+
+      <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4">Variant Details</h2>
+
+      <div class="space-y-5">
+
+        <!-- Label -->
+        <div>
+          <label for="{{ form.label.id_for_label }}"
+                 class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            Label <span class="text-red-500">*</span>
+          </label>
+          <input type="text" name="label" id="{{ form.label.id_for_label }}"
+                 value="{{ form.label.value|default:'' }}" placeholder="e.g. A4 - Color - Single-sided"
+                 class="w-full border border-slate-200 dark:border-slate-600 rounded-lg px-4 py-2.5 text-sm
+                        bg-white dark:bg-slate-700 text-slate-900 dark:text-white
+                        focus:outline-none focus:ring-2 focus:ring-primary-400 transition
+                        {% if form.label.errors %}border-red-400{% endif %}">
+          {% if form.label.errors %}<p class="mt-1 text-xs text-red-500">{{ form.label.errors.0 }}</p>{% endif %}
+        </div>
+
+        <!-- Size + Color Mode + Sided -->
+        <div class="grid grid-cols-3 gap-4">
+          <div>
+            <label for="{{ form.size.id_for_label }}"
+                   class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Size</label>
+            <input type="text" name="size" id="{{ form.size.id_for_label }}"
+                   value="{{ form.size.value|default:'' }}" placeholder="A4, A3…"
+                   class="w-full border border-slate-200 dark:border-slate-600 rounded-lg px-4 py-2.5 text-sm
+                          bg-white dark:bg-slate-700 text-slate-900 dark:text-white
+                          focus:outline-none focus:ring-2 focus:ring-primary-400 transition">
+          </div>
+          <div>
+            <label for="{{ form.color_mode.id_for_label }}"
+                   class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Color Mode</label>
+            <select name="color_mode" id="{{ form.color_mode.id_for_label }}"
+                    class="w-full border border-slate-200 dark:border-slate-600 rounded-lg px-4 py-2.5 text-sm
+                           bg-white dark:bg-slate-700 text-slate-900 dark:text-white
+                           focus:outline-none focus:ring-2 focus:ring-primary-400 transition">
+              <option value="">— None —</option>
+              {% for val, label in form.fields.color_mode.choices %}
+              {% if val %}<option value="{{ val }}" {% if form.color_mode.value == val %}selected{% endif %}>{{ label }}</option>{% endif %}
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="{{ form.sided.id_for_label }}"
+                   class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Sided</label>
+            <select name="sided" id="{{ form.sided.id_for_label }}"
+                    class="w-full border border-slate-200 dark:border-slate-600 rounded-lg px-4 py-2.5 text-sm
+                           bg-white dark:bg-slate-700 text-slate-900 dark:text-white
+                           focus:outline-none focus:ring-2 focus:ring-primary-400 transition">
+              <option value="">— None —</option>
+              {% for val, label in form.fields.sided.choices %}
+              {% if val %}<option value="{{ val }}" {% if form.sided.value == val %}selected{% endif %}>{{ label }}</option>{% endif %}
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <!-- Unit Price + Active -->
+        <div class="grid grid-cols-2 gap-4 items-end">
+          <div>
+            <label for="{{ form.unit_price.id_for_label }}"
+                   class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              Unit Price (₱) <span class="text-red-500">*</span>
+            </label>
+            <input type="number" name="unit_price" id="{{ form.unit_price.id_for_label }}"
+                   value="{{ form.unit_price.value|default:'' }}" min="0" step="0.01"
+                   class="w-full border border-slate-200 dark:border-slate-600 rounded-lg px-4 py-2.5 text-sm
+                          bg-white dark:bg-slate-700 text-slate-900 dark:text-white
+                          focus:outline-none focus:ring-2 focus:ring-primary-400 transition
+                          {% if form.unit_price.errors %}border-red-400{% endif %}">
+            {% if form.unit_price.errors %}<p class="mt-1 text-xs text-red-500">{{ form.unit_price.errors.0 }}</p>{% endif %}
+          </div>
+          <div class="flex items-center gap-3 pb-2">
+            <input type="checkbox" name="is_active" id="{{ form.is_active.id_for_label }}"
+                   {% if form.is_active.value %}checked{% endif %}
+                   class="w-4 h-4 accent-amber-500">
+            <label for="{{ form.is_active.id_for_label }}"
+                   class="text-sm font-semibold text-slate-700 dark:text-slate-300">Active</label>
+          </div>
+        </div>
+
+      </div><!-- /variant fields -->
+
+      <!-- Pricing Tiers formset -->
+      <div class="mt-8 pt-5 border-t border-slate-100 dark:border-slate-700">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+          Bulk Pricing Tiers
+        </h2>
+        <p class="text-xs text-slate-400 dark:text-slate-500 mb-4">
+          Optional. When a quantity reaches a tier's minimum, the tier's price is used automatically.
+        </p>
+
+        <div class="space-y-2" id="tier-formset">
+          {% for tier_form in formset %}
+          <div class="flex items-center gap-3 tier-row {% if tier_form.DELETE.value %}opacity-40{% endif %}">
+            {{ tier_form.id }}
+            <div class="flex-1">
+              <input type="number" name="{{ tier_form.min_qty.html_name }}"
+                     value="{{ tier_form.min_qty.value|default:'' }}" min="1" placeholder="Min qty"
+                     class="w-full border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm
+                            bg-white dark:bg-slate-700 text-slate-900 dark:text-white
+                            focus:outline-none focus:ring-2 focus:ring-primary-400 transition">
+            </div>
+            <div class="flex-1">
+              <input type="number" name="{{ tier_form.unit_price.html_name }}"
+                     value="{{ tier_form.unit_price.value|default:'' }}" min="0" step="0.01" placeholder="Price ₱"
+                     class="w-full border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm
+                            bg-white dark:bg-slate-700 text-slate-900 dark:text-white
+                            focus:outline-none focus:ring-2 focus:ring-primary-400 transition">
+            </div>
+            <label class="flex items-center gap-1 text-xs text-red-500 cursor-pointer whitespace-nowrap">
+              <input type="checkbox" name="{{ tier_form.DELETE.html_name }}"
+                     {% if tier_form.DELETE.value %}checked{% endif %}
+                     class="accent-red-500">
+              Remove
+            </label>
+          </div>
+          {% if tier_form.errors %}
+          <p class="text-xs text-red-500 pl-2">{{ tier_form.errors }}</p>
+          {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="flex items-center gap-3 mt-8 pt-5 border-t border-slate-100 dark:border-slate-700">
+        <button type="submit"
+                class="bg-primary-500 hover:bg-primary-600 text-white font-semibold px-6 py-2.5 rounded-lg text-sm transition-colors">
+          {{ action_label }}
+        </button>
+        <a href="{{ cancel_url }}"
+           class="text-sm font-semibold text-slate-500 hover:text-slate-700 dark:text-slate-400 transition-colors">
+          Cancel
+        </a>
+      </div>
+
+    </form>
+  </div>
+
+</div>
+{% endblock %}

@@ -82,8 +82,20 @@
         📋 Inq. Report
       </a>
 
+      {% if request.user.role == 'admin' %}
+      <p class="px-2 text-xs uppercase tracking-widest text-slate-500 mb-1 mt-4">Catalog</p>
+      <a href="{% url 'rentals:tent_type_list' %}" class="sidebar-link {% if 'tent_type' in request.resolver_match.url_name|default:'' %}active{% endif %}">
+        🏕️ Tent Types
+      </a>
+      <a href="{% url 'printing:service_list' %}" class="sidebar-link {% if 'service' in request.resolver_match.url_name|default:'' %}active{% endif %}">
+        🖨️ Services
+      </a>
+      {% endif %}
+
       <p class="px-2 text-xs uppercase tracking-widest text-slate-500 mb-1 mt-4">System</p>
+      {% if request.user.role == 'admin' %}
       <a href="/admin/" class="sidebar-link">⚙️ Admin Panel</a>
+      {% endif %}
 
     </nav>
 

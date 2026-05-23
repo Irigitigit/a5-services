@@ -1,0 +1,86 @@
+{% extends 'core/base.html' %}
+{% block title %}Services — A5 Services{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Printing Services</h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Manage service categories, variants, and pricing tiers.</p>
+    </div>
+    <a href="{% url 'printing:service_new' %}"
+       class="inline-flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white font-semibold px-4 py-2 rounded-lg text-sm transition-colors">
+      + Add Service
+    </a>
+  </div>
+
+  <!-- Flash messages -->
+  {% for msg in messages %}
+  <div class="px-4 py-3 rounded-lg text-sm font-medium
+    {% if msg.tags == 'success' %}bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300
+    {% elif msg.tags == 'error' %}bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300
+    {% else %}bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300{% endif %}">
+    {{ msg }}
+  </div>
+  {% endfor %}
+
+  <!-- Service cards -->
+  {% if services %}
+  <div class="space-y-3">
+    {% for svc in services %}
+    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm overflow-hidden">
+      <!-- Service row -->
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-700">
+        <div class="flex items-center gap-4">
+          <div>
+            <span class="font-semibold text-slate-900 dark:text-white">{{ svc.name }}</span>
+            <span class="ml-2 text-xs font-medium px-2 py-0.5 rounded-full
+              {% if svc.is_active %}bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400
+              {% else %}bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-400{% endif %}">
+              {% if svc.is_active %}Active{% else %}Inactive{% endif %}
+            </span>
+          </div>
+          <span class="text-xs text-slate-500 dark:text-slate-400">{{ svc.get_category_display }} · {{ svc.get_unit_display }}</span>
+        </div>
+        <div class="flex items-center gap-3 text-sm">
+          <span class="text-slate-500 dark:text-slate-400 text-xs">{{ svc.variants.count }} variant(s)</span>
+          <a href="{% url 'printing:service_detail' svc.pk %}"
+             class="font-semibold text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300">
+            Manage →
+          </a>
+          <a href="{% url 'printing:service_delete' svc.pk %}"
+             class="font-semibold text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300">
+            🗑
+          </a>
+        </div>
+      </div>
+      <!-- Variant preview (up to 3) -->
+      {% if svc.variants.all %}
+      <div class="px-5 py-2 flex flex-wrap gap-2">
+        {% for v in svc.variants.all|slice:":4" %}
+        <span class="text-xs bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-full px-3 py-1">
+          {{ v.label }} — ₱{{ v.unit_price }}
+        </span>
+        {% endfor %}
+        {% if svc.variants.count > 4 %}
+        <span class="text-xs text-slate-400 dark:text-slate-500 px-2 py-1">+{{ svc.variants.count|add:"-4" }} more</span>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm text-center py-16 text-slate-400 dark:text-slate-500">
+    <p class="text-4xl mb-3">🖨️</p>
+    <p class="font-semibold">No services yet.</p>
+    <p class="text-sm mt-1">
+      <a href="{% url 'printing:service_new' %}" class="text-primary-500 hover:underline">Add your first service</a>
+    </p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

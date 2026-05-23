@@ -11,6 +11,8 @@ urlpatterns = [
     path('accounts/login/', RoleAwareLoginView.as_view(), name='login'),
     path('accounts/', include('django.contrib.auth.urls')),  # remaining staff auth (logout, etc.)
     path('accounts/', include('allauth.urls')),               # social routes
+    path('catalog/', include('rentals.urls')),                # tent type catalog CRUD
+    path('catalog/', include('printing.urls')),               # services + variants catalog CRUD
     path('', include('website.urls')),
     path('', include('core.urls')),
 ]
