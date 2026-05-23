@@ -112,6 +112,15 @@ def inquiry_submit(request):
 
 # ── Staff views ───────────────────────────────────────────────────────────────
 
+STATUS_TABS = [
+    ('All', ''),
+    ('New', 'new'),
+    ('Contacted', 'contacted'),
+    ('Converted', 'converted'),
+    ('Closed', 'closed'),
+]
+
+
 @staff_required
 def inquiry_list(request):
     status_filter = request.GET.get('status', '')
@@ -126,6 +135,8 @@ def inquiry_list(request):
         'inquiries': inquiries,
         'status_filter': status_filter,
         'new_count': new_count,
+        'status_tabs': STATUS_TABS,
+        'current_status': status_filter,
     })
 
 
@@ -136,6 +147,7 @@ def inquiry_detail(request, pk):
     return render(request, 'website/inquiry_detail.html', {
         'inquiry': inquiry,
         'thread': thread,
+        'status_choices': Inquiry.Status.choices,
     })
 
 
