@@ -74,15 +74,29 @@ class ServicesPageTest(TestCase):
 
 
 class ContactPageTest(TestCase):
-    def test_public_access(self):
+    def setUp(self):
+        self.customer = User.objects.create_user(
+            username='cust1', password='pass', role='customer',
+        )
+
+    def test_anonymous_redirected_to_login(self):
+        """Unauthenticated visitors are redirected to login, not shown the form."""
+        response = self.client.get(reverse('website:contact'))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('/accounts/login/', response['Location'])
+
+    def test_customer_can_access(self):
+        self.client.force_login(self.customer)
         response = self.client.get(reverse('website:contact'))
         self.assertEqual(response.status_code, 200)
 
     def test_uses_contact_template(self):
+        self.client.force_login(self.customer)
         response = self.client.get(reverse('website:contact'))
         self.assertTemplateUsed(response, 'website/contact.html')
 
     def test_form_in_context(self):
+        self.client.force_login(self.customer)
         response = self.client.get(reverse('website:contact'))
         self.assertIn('form', response.context)
 
@@ -110,7 +124,10 @@ class InquirySubmitViewTest(TestCase):
 
     def test_get_redirects_to_contact(self):
         response = self.client.get(self.url)
-        self.assertRedirects(response, reverse('website:contact'))
+        # Contact page now requires login, so don't follow the chain — just
+        # verify the immediate redirect target is /contact/.
+        self.assertRedirects(response, reverse('website:contact'),
+                             fetch_redirect_response=False)
 
     def test_valid_post_creates_inquiry(self):
         response = self.client.post(self.url, self.valid_data)
