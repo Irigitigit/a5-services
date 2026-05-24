@@ -36,7 +36,7 @@ class InquiryMineViewTest(TestCase):
 
     def test_redirect_if_not_logged_in(self):
         response = self.client.get(self.url)
-        self.assertRedirects(response, f'/accounts/login/?next={self.url}')
+        self.assertRedirects(response, f'/signin/?next={self.url}')
 
     def test_staff_gets_403(self):
         staff = User.objects.create_user(username='staff', password='pass', role='staff')
@@ -72,7 +72,7 @@ class InquiryMineDetailViewTest(TestCase):
 
     def test_redirect_if_not_logged_in(self):
         response = self.client.get(self.url)
-        self.assertRedirects(response, f'/accounts/login/?next={self.url}')
+        self.assertRedirects(response, f'/signin/?next={self.url}')
 
     def test_customer_can_view_own(self):
         self.client.login(username='cust_user', password='pass')

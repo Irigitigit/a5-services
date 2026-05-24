@@ -85,7 +85,7 @@ def services_page(request):
 
 def contact_page(request):
     if not request.user.is_authenticated:
-        return redirect_to_login(request.get_full_path())
+        return redirect_to_login(request.get_full_path(), login_url=reverse('website:customer_login'))
     if request.user.role != 'customer':
         raise PermissionDenied('This page is for customers only.')
     initial = {}
@@ -274,7 +274,7 @@ def inquiry_convert(request, pk):
 
 def inquiry_mine(request):
     if not request.user.is_authenticated:
-        return redirect_to_login(request.get_full_path())
+        return redirect_to_login(request.get_full_path(), login_url=reverse('website:customer_login'))
     if request.user.role != 'customer':
         raise PermissionDenied
     try:
@@ -288,7 +288,7 @@ def inquiry_mine(request):
 
 def inquiry_mine_detail(request, pk):
     if not request.user.is_authenticated:
-        return redirect_to_login(request.get_full_path())
+        return redirect_to_login(request.get_full_path(), login_url=reverse('website:customer_login'))
     if request.user.role != 'customer':
         raise PermissionDenied
     try:

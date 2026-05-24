@@ -79,11 +79,12 @@ class ContactPageTest(TestCase):
             username='cust1', password='pass', role='customer',
         )
 
-    def test_anonymous_redirected_to_login(self):
-        """Unauthenticated visitors are redirected to login, not shown the form."""
+    def test_anonymous_redirected_to_customer_login(self):
+        """Unauthenticated visitors are redirected to the customer login, not staff login."""
         response = self.client.get(reverse('website:contact'))
         self.assertEqual(response.status_code, 302)
-        self.assertIn('/accounts/login/', response['Location'])
+        self.assertIn('/signin/', response['Location'])
+        self.assertNotIn('/accounts/login/', response['Location'])
 
     def test_customer_can_access(self):
         self.client.force_login(self.customer)
@@ -315,3 +316,10 @@ class CustomerLoginViewTest(TestCase):
             response, reverse('website:inquiry_mine'),
             fetch_redirect_response=False,
         )
+
+    def test_anonymous_visiting_inquiry_mine_redirected_to_customer_login(self):
+        """Unauthenticated access to /inquiries/mine/ goes to /signin/, not /accounts/login/."""
+        response = self.client.get(reverse('website:inquiry_mine'))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('/signin/', response['Location'])
+        self.assertNotIn('/accounts/login/', response['Location'])
