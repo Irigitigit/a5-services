@@ -206,3 +206,29 @@ class SecurityHardeningTest(TestCase):
         response = self._post_contact(form_loaded_at=five_sec_ago_ms)
         self.assertRedirects(response, reverse('website:contact_thanks'))
         self.assertEqual(Inquiry.objects.count(), 1)
+
+
+class CustomerSignupTest(TestCase):
+    """Tests for email/password signup via allauth's /accounts/signup/."""
+
+    def setUp(self):
+        self.url = reverse('account_signup')
+        self.valid_data = {
+            'email': 'newcust@example.com',
+            'password1': 'SecurePass123!',
+            'password2': 'SecurePass123!',
+        }
+
+    def test_signup_sets_role_customer(self):
+        """Email/password signup always produces a customer account."""
+        self.client.post(self.url, self.valid_data)
+        user = User.objects.get(email='newcust@example.com')
+        self.assertEqual(user.role, 'customer')
+
+    def test_signup_redirects_to_inquiry_mine(self):
+        """After signup, user lands on the inquiry history page, not /dashboard/."""
+        response = self.client.post(self.url, self.valid_data)
+        self.assertRedirects(
+            response, reverse('website:inquiry_mine'),
+            fetch_redirect_response=False,
+        )
