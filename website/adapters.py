@@ -1,6 +1,8 @@
 from allauth.account.adapter import DefaultAccountAdapter
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
 
+from django.urls import reverse
+
 from core.models import Customer
 
 
@@ -20,11 +22,9 @@ class CustomerAccountAdapter(DefaultAccountAdapter):
         return user
 
     def get_signup_redirect_url(self, request):
-        from django.urls import reverse
         return reverse('website:inquiry_mine')
 
     def get_login_redirect_url(self, request):
-        from django.urls import reverse
         # Staff/admin who happen to log in via /signin/ still go to /dashboard/
         if getattr(request.user, 'role', '') in ('staff', 'admin'):
             return reverse('core:dashboard')
@@ -36,7 +36,6 @@ class CustomerSocialAccountAdapter(DefaultSocialAccountAdapter):
 
     def get_login_redirect_url(self, request):
         """Send customers to their inquiry history, not the staff dashboard."""
-        from django.urls import reverse
         return reverse('website:inquiry_mine')
 
     def save_user(self, request, sociallogin, form=None):

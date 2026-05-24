@@ -232,3 +232,33 @@ class CustomerSignupTest(TestCase):
             response, reverse('website:inquiry_mine'),
             fetch_redirect_response=False,
         )
+
+    def test_adapter_get_login_redirect_customer(self):
+        """Adapter returns /inquiries/mine/ for customer role."""
+        from website.adapters import CustomerAccountAdapter
+        from unittest.mock import MagicMock
+        adapter = CustomerAccountAdapter()
+        request = MagicMock()
+        request.user.role = 'customer'
+        url = adapter.get_login_redirect_url(request)
+        self.assertEqual(url, reverse('website:inquiry_mine'))
+
+    def test_adapter_get_login_redirect_staff(self):
+        """Adapter returns /dashboard/ for staff role."""
+        from website.adapters import CustomerAccountAdapter
+        from unittest.mock import MagicMock
+        adapter = CustomerAccountAdapter()
+        request = MagicMock()
+        request.user.role = 'staff'
+        url = adapter.get_login_redirect_url(request)
+        self.assertEqual(url, reverse('core:dashboard'))
+
+    def test_adapter_get_login_redirect_admin(self):
+        """Adapter returns /dashboard/ for admin role."""
+        from website.adapters import CustomerAccountAdapter
+        from unittest.mock import MagicMock
+        adapter = CustomerAccountAdapter()
+        request = MagicMock()
+        request.user.role = 'admin'
+        url = adapter.get_login_redirect_url(request)
+        self.assertEqual(url, reverse('core:dashboard'))
