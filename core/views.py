@@ -34,12 +34,25 @@ def admin_required(view_func):
 
 
 class RoleAwareLoginView(LoginView):
-    """Redirect already-authenticated users to the dashboard instead of showing the login form."""
+    """Redirect already-authenticated users away from the login page.
+
+    After login, customers go to /inquiries/mine/, staff/admin go to /dashboard/.
+    """
 
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
-            return redirect('core:dashboard')
+            return redirect(self._role_redirect(request.user))
         return super().dispatch(request, *args, **kwargs)
+
+    def get_success_url(self):
+        return self._role_redirect(self.request.user)
+
+    @staticmethod
+    def _role_redirect(user):
+        from django.urls import reverse
+        if getattr(user, 'role', '') == 'customer':
+            return reverse('website:inquiry_mine')
+        return reverse('core:dashboard')
 
 
 def staff_or_admin_required(view_func):

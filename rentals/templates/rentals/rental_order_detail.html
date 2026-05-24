@@ -1,0 +1,163 @@
+{% extends 'core/base.html' %}
+{% block title %}Rental Order #{{ order.pk }} — A5 Services{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+
+  <div class="flex items-start justify-between">
+    <div>
+      <nav class="text-xs text-slate-500 dark:text-slate-400 mb-2">
+        <a href="{% url 'rentals:rental_order_list' %}" class="hover:text-amber-500">Rental Orders</a>
+        <span class="mx-1">/</span><span>#{{ order.pk }}</span>
+      </nav>
+      <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Rental Order #{{ order.pk }}</h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+        {{ order.customer.name }}
+        · {{ order.date_out }} → {{ order.date_due }}
+        ·
+        <span class="{% if order.status == 'overdue' %}text-red-500{% elif order.status == 'out' %}text-amber-500{% else %}text-slate-500{% endif %}">
+          {{ order.get_status_display }}
+        </span>
+      </p>
+    </div>
+    {% if receipt %}
+    <a href="{% url 'core:receipt_pdf' receipt.receipt_number %}"
+       class="inline-flex items-center gap-1 text-sm font-semibold bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 px-4 py-2 rounded-lg hover:bg-green-200 transition-colors">
+      🧾 {{ receipt.receipt_number }}
+    </a>
+    {% endif %}
+  </div>
+
+  <!-- Flash messages -->
+  {% for msg in messages %}
+  <div class="px-4 py-3 rounded-lg text-sm font-medium
+    {% if msg.tags == 'success' %}bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300
+    {% elif msg.tags == 'error' %}bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300
+    {% else %}bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300{% endif %}">
+    {{ msg }}
+  </div>
+  {% endfor %}
+
+  <!-- Line Items -->
+  <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm overflow-hidden">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-700">
+      <h2 class="font-semibold text-slate-900 dark:text-white">Line Items</h2>
+      <span class="text-xs text-slate-500">Deposit: <strong class="text-slate-700 dark:text-slate-200">₱{{ order.deposit_amount }}</strong></span>
+    </div>
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 dark:bg-slate-700 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <tr>
+          <th class="px-5 py-3 text-left">Tent Type</th>
+          <th class="px-5 py-3 text-center">Qty</th>
+          <th class="px-5 py-3 text-right">Rate/day</th>
+          <th class="px-5 py-3 text-center">Days</th>
+          <th class="px-5 py-3 text-right">Line Total</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+        {% for item in order.line_items.all %}
+        <tr>
+          <td class="px-5 py-3 text-slate-800 dark:text-white">{{ item.tent_type.name }}</td>
+          <td class="px-5 py-3 text-center text-slate-600 dark:text-slate-300">{{ item.quantity }}</td>
+          <td class="px-5 py-3 text-right text-slate-600 dark:text-slate-300">₱{{ item.daily_rate }}</td>
+          <td class="px-5 py-3 text-center text-slate-600 dark:text-slate-300">{{ item.days }}</td>
+          <td class="px-5 py-3 text-right font-semibold text-slate-800 dark:text-white">₱{{ item.line_total }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot class="border-t-2 border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50">
+        <tr>
+          <td colspan="4" class="px-5 py-3 text-right font-bold text-slate-700 dark:text-slate-300">Total</td>
+          <td class="px-5 py-3 text-right font-bold text-slate-900 dark:text-white text-base">₱{{ txn.total }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- Payments -->
+  <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-6 space-y-4">
+    <h2 class="font-semibold text-slate-900 dark:text-white">
+      Payments
+      <span class="ml-2 text-sm font-normal
+        {% if txn.status == 'paid' %}text-green-500
+        {% elif txn.status == 'partially_paid' %}text-amber-500
+        {% else %}text-slate-400{% endif %}">
+        {{ txn.get_status_display }}
+      </span>
+    </h2>
+
+    {% if payments %}
+    <table class="w-full text-sm">
+      <thead class="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <tr>
+          <th class="py-2 text-left">Date</th>
+          <th class="py-2 text-left">Kind</th>
+          <th class="py-2 text-left">Method</th>
+          <th class="py-2 text-right">Amount</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+        {% for p in payments %}
+        <tr>
+          <td class="py-2 text-slate-500 dark:text-slate-400">{{ p.paid_at|date:"Y-m-d H:i" }}</td>
+          <td class="py-2 text-slate-700 dark:text-slate-300">{{ p.get_kind_display }}</td>
+          <td class="py-2 text-slate-700 dark:text-slate-300">{{ p.get_method_display }}</td>
+          <td class="py-2 text-right font-semibold text-slate-800 dark:text-white">₱{{ p.amount }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="text-sm text-slate-400 dark:text-slate-500">No payments recorded yet.</p>
+    {% endif %}
+
+    {% if txn.status != 'paid' %}
+    <form method="post" action="{% url 'rentals:rental_order_pay' order.pk %}"
+          class="pt-4 border-t border-slate-100 dark:border-slate-700">
+      {% csrf_token %}
+      <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">Record Payment</h3>
+      <div class="grid grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Amount (₱)</label>
+          <input type="number" name="amount" min="0.01" step="0.01"
+                 class="w-full border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm
+                        bg-white dark:bg-slate-700 text-slate-900 dark:text-white
+                        focus:outline-none focus:ring-2 focus:ring-primary-400">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Method</label>
+          <select name="method"
+                  class="w-full border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm
+                         bg-white dark:bg-slate-700 text-slate-900 dark:text-white
+                         focus:outline-none focus:ring-2 focus:ring-primary-400">
+            {% for val, label in pay_form.fields.method.choices %}
+            <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Kind</label>
+          <select name="kind"
+                  class="w-full border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm
+                         bg-white dark:bg-slate-700 text-slate-900 dark:text-white
+                         focus:outline-none focus:ring-2 focus:ring-primary-400">
+            {% for val, label in pay_form.fields.kind.choices %}
+            <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <button type="submit"
+              class="mt-3 bg-primary-500 hover:bg-primary-600 text-white font-semibold px-5 py-2 rounded-lg text-sm transition-colors">
+        Record Payment
+      </button>
+    </form>
+    {% else %}
+    <p class="text-sm text-green-600 dark:text-green-400 font-semibold pt-2 border-t border-slate-100 dark:border-slate-700">
+      ✅ Fully paid{% if receipt %} — receipt issued{% endif %}.
+    </p>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

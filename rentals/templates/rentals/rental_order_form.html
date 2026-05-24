@@ -1,0 +1,132 @@
+{% extends 'core/base.html' %}
+{% block title %}New Rental Order — A5 Services{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+
+  <div>
+    <nav class="text-xs text-slate-500 dark:text-slate-400 mb-2">
+      <a href="{% url 'rentals:rental_order_list' %}" class="hover:text-amber-500">Rental Orders</a>
+      <span class="mx-1">/</span><span>New</span>
+    </nav>
+    <h1 class="text-2xl font-bold text-slate-900 dark:text-white">New Rental Order</h1>
+  </div>
+
+  {% for msg in messages %}
+  <div class="px-4 py-3 rounded-lg text-sm font-medium
+    {% if msg.tags == 'error' %}bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300
+    {% else %}bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300{% endif %}">
+    {{ msg }}
+  </div>
+  {% endfor %}
+
+  <form method="post" class="space-y-6">
+    {% csrf_token %}
+    {{ formset.management_form }}
+
+    <!-- Customer -->
+    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-6 space-y-4">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Customer</h2>
+      <div class="grid grid-cols-3 gap-4">
+        {% for field in cust_form %}
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<p class="mt-1 text-xs text-red-500">{{ field.errors.0 }}</p>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <p class="text-xs text-slate-400 dark:text-slate-500">If the phone matches an existing customer, their record will be used. Otherwise a new customer profile is created.</p>
+    </div>
+
+    <!-- Order Details -->
+    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-6 space-y-4">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Order Details</h2>
+      <div class="grid grid-cols-3 gap-4">
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Date Out</label>
+          {{ order_form.date_out }}
+          {% if order_form.date_out.errors %}<p class="mt-1 text-xs text-red-500">{{ order_form.date_out.errors.0 }}</p>{% endif %}
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Date Due</label>
+          {{ order_form.date_due }}
+          {% if order_form.date_due.errors %}<p class="mt-1 text-xs text-red-500">{{ order_form.date_due.errors.0 }}</p>{% endif %}
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Deposit Amount (₱)</label>
+          {{ order_form.deposit_amount }}
+          {% if order_form.deposit_amount.errors %}<p class="mt-1 text-xs text-red-500">{{ order_form.deposit_amount.errors.0 }}</p>{% endif %}
+        </div>
+      </div>
+      {% if order_form.non_field_errors %}
+      <p class="text-xs text-red-500">{{ order_form.non_field_errors.0 }}</p>
+      {% endif %}
+    </div>
+
+    <!-- Line Items -->
+    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-6">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4">Line Items</h2>
+      <div class="space-y-2">
+        <div class="grid grid-cols-9 gap-3 text-xs text-slate-500 font-semibold uppercase tracking-wider px-1">
+          <span class="col-span-3">Tent Type</span>
+          <span class="col-span-2">Qty</span>
+          <span class="col-span-2">Rate/day (₱)</span>
+          <span class="col-span-2">Days</span>
+        </div>
+        {% for f in formset %}
+        <div class="grid grid-cols-9 gap-3 items-center">
+          {{ f.id }}
+          <div class="col-span-3">
+            <select name="{{ f.tent_type.html_name }}"
+                    class="w-full border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm
+                           bg-white dark:bg-slate-700 text-slate-900 dark:text-white
+                           focus:outline-none focus:ring-2 focus:ring-primary-400">
+              <option value="">— Tent type —</option>
+              {% for val, label in f.fields.tent_type.choices %}
+              {% if val %}<option value="{{ val }}" {% if f.tent_type.value|stringformat:'s' == val|stringformat:'s' %}selected{% endif %}>{{ label }}</option>{% endif %}
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-span-2">
+            <input type="number" name="{{ f.quantity.html_name }}" value="{{ f.quantity.value|default:'' }}" min="1"
+                   class="w-full border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm
+                          bg-white dark:bg-slate-700 text-slate-900 dark:text-white
+                          focus:outline-none focus:ring-2 focus:ring-primary-400">
+          </div>
+          <div class="col-span-2">
+            <input type="number" name="{{ f.daily_rate.html_name }}" value="{{ f.daily_rate.value|default:'' }}" min="0" step="0.01"
+                   class="w-full border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm
+                          bg-white dark:bg-slate-700 text-slate-900 dark:text-white
+                          focus:outline-none focus:ring-2 focus:ring-primary-400">
+          </div>
+          <div class="col-span-2">
+            <input type="number" name="{{ f.days.html_name }}" value="{{ f.days.value|default:'' }}" min="1"
+                   class="w-full border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm
+                          bg-white dark:bg-slate-700 text-slate-900 dark:text-white
+                          focus:outline-none focus:ring-2 focus:ring-primary-400">
+          </div>
+        </div>
+        {% if f.errors %}<p class="text-xs text-red-500 px-1">{{ f.errors }}</p>{% endif %}
+        {% endfor %}
+      </div>
+      {% if formset.non_form_errors %}
+      <p class="mt-2 text-xs text-red-500">{{ formset.non_form_errors.0 }}</p>
+      {% endif %}
+      <p class="mt-3 text-xs text-slate-400 dark:text-slate-500">Fill in as many rows as needed. Empty rows are ignored.</p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button type="submit"
+              class="bg-primary-500 hover:bg-primary-600 text-white font-semibold px-6 py-2.5 rounded-lg text-sm transition-colors">
+        Create Order
+      </button>
+      <a href="{% url 'rentals:rental_order_list' %}"
+         class="text-sm font-semibold text-slate-500 hover:text-slate-700 dark:text-slate-400 transition-colors">
+        Cancel
+      </a>
+    </div>
+
+  </form>
+</div>
+{% endblock %}
