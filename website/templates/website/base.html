@@ -86,7 +86,7 @@
     </div>
   </header>
 
-  <main>{% block content %}{% endblock %}</main>
+  <main>{% block content_outer %}{% block content %}{% endblock %}{% endblock %}</main>
 
   <footer class="border-t border-slate-100 dark:border-slate-800 mt-16 py-8">
     <div class="max-w-5xl mx-auto px-4 text-center text-sm text-slate-400">

@@ -1,13 +1,13 @@
 {% extends "socialaccount/base_entrance.html" %}
-{% load i18n %}
+{% load i18n %}{% load socialaccount %}
 {% block head_title %}Sign In — A5 Services{% endblock %}
 {% block body %}
 <div class="text-center mb-6">
   <h1 class="text-xl font-bold text-slate-900 dark:text-white font-serif mb-1">
-    Continue with Google
+    Continue with {{ sociallogin.account.get_provider.name }}
   </h1>
   <p class="text-sm text-slate-500 dark:text-slate-400">
-    Connect your Google account to access A5 Services.
+    Connect your account to access A5 Services.
   </p>
 </div>
 

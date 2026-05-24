@@ -350,8 +350,19 @@ class AllauthBrandingTest(TestCase):
         response = self.client.get('/accounts/login/')
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'website/base.html')
+        # Our branded layout is in use — the customer navbar brand is visible
+        self.assertContains(response, 'A5')
+        self.assertContains(response, 'tailwindcss.com')
 
     def test_allauth_login_uses_our_layout_override(self):
         """Our allauth/layouts/base.html override is active, not allauth's bundled version."""
         response = self.client.get('/accounts/login/')
         self.assertTemplateUsed(response, 'allauth/layouts/base.html')
+        # The centering wrapper from our entrance.html override is present
+        self.assertContains(response, 'max-w-md')
+
+    def test_allauth_login_uses_our_entrance_override(self):
+        """Our allauth/layouts/entrance.html override applies the centering container."""
+        response = self.client.get('/accounts/login/')
+        self.assertTemplateUsed(response, 'allauth/layouts/entrance.html')
+        self.assertContains(response, 'max-w-md mx-auto px-4 py-16')
