@@ -159,7 +159,7 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 # Auth redirects
 LOGIN_REDIRECT_URL    = '/dashboard/'
-LOGOUT_REDIRECT_URL   = '/accounts/login/'
+LOGOUT_REDIRECT_URL   = '/'
 
 # django-allauth
 AUTHENTICATION_BACKENDS = [
@@ -169,6 +169,7 @@ AUTHENTICATION_BACKENDS = [
 ACCOUNT_LOGIN_METHODS           = {'username', 'email'}
 ACCOUNT_SIGNUP_FIELDS           = ['email*', 'password1*', 'password2*']
 ACCOUNT_LOGOUT_REDIRECT_URL     = '/'
+ACCOUNT_LOGOUT_ON_GET           = True   # skip "Are you sure?" confirmation page
 ACCOUNT_ADAPTER             = 'website.adapters.CustomerAccountAdapter'
 ACCOUNT_EMAIL_VERIFICATION  = 'none'
 SOCIALACCOUNT_AUTO_SIGNUP       = True
