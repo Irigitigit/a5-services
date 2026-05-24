@@ -18,8 +18,9 @@ urlpatterns = [
     path('inquiry/submit/', views.inquiry_submit,  name='inquiry_submit'),
 
     # Customer history — listed before <int:pk> patterns for clarity
-    path('inquiries/mine/',          views.inquiry_mine,        name='inquiry_mine'),
-    path('inquiries/mine/<int:pk>/', views.inquiry_mine_detail, name='inquiry_mine_detail'),
+    path('inquiries/mine/',                   views.inquiry_mine,             name='inquiry_mine'),
+    path('inquiries/mine/<int:pk>/',          views.inquiry_mine_detail,      name='inquiry_mine_detail'),
+    path('inquiries/mine/<int:pk>/reply/',    views.inquiry_customer_reply,   name='inquiry_customer_reply'),
 
     # Staff inquiry management
     path('inquiries/',                  views.inquiry_list,    name='inquiry_list'),

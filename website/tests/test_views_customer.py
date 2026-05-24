@@ -107,3 +107,66 @@ class InquiryMineDetailViewTest(TestCase):
         self.client.login(username='cust_user', password='pass')
         response = self.client.get(self.url)
         self.assertTrue(response.context.get('can_reply'))
+
+
+class InquiryCustomerReplyTest(TestCase):
+    def setUp(self):
+        self.user = _make_customer_user(username='reply_user')
+        self.customer = _make_customer_record(self.user)
+        self.inquiry = _make_inquiry(customer=self.customer)
+        self.url = reverse('website:inquiry_customer_reply', args=[self.inquiry.pk])
+
+    def test_customer_can_reply(self):
+        """POST creates an InquiryMessage with sender=CUSTOMER and redirects to detail."""
+        self.client.login(username='reply_user', password='pass')
+        response = self.client.post(self.url, {'body': 'Follow-up message'})
+        self.assertRedirects(
+            response,
+            reverse('website:inquiry_mine_detail', args=[self.inquiry.pk]),
+        )
+        msg = InquiryMessage.objects.filter(inquiry=self.inquiry).last()
+        self.assertEqual(msg.body, 'Follow-up message')
+        self.assertEqual(msg.sender, InquiryMessage.Sender.CUSTOMER)
+
+    def test_anonymous_cannot_reply(self):
+        """Unauthenticated POST returns 403."""
+        response = self.client.post(self.url, {'body': 'Spam'})
+        self.assertEqual(response.status_code, 403)
+
+    def test_customer_cannot_reply_to_other_inquiry(self):
+        """Ownership check: POST to another customer's inquiry returns 404."""
+        other_user = User.objects.create_user(username='other_c', password='pass', role='customer')
+        other_cust = Customer.objects.create(account=other_user, name='Other', phone='0918')
+        other_inquiry = _make_inquiry(customer=other_cust)
+        self.client.login(username='reply_user', password='pass')
+        response = self.client.post(
+            reverse('website:inquiry_customer_reply', args=[other_inquiry.pk]),
+            {'body': 'Snooping'},
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_empty_body_does_not_create_message(self):
+        """Blank body is silently ignored — no InquiryMessage is created."""
+        self.client.login(username='reply_user', password='pass')
+        count_before = InquiryMessage.objects.filter(inquiry=self.inquiry).count()
+        self.client.post(self.url, {'body': '   '})
+        self.assertEqual(
+            InquiryMessage.objects.filter(inquiry=self.inquiry).count(),
+            count_before,
+        )
+
+    def test_staff_cannot_use_customer_reply_endpoint(self):
+        """Staff user POST returns 403 — this endpoint is for customers only."""
+        staff = User.objects.create_user(username='staff_reply', password='pass', role='staff')
+        self.client.login(username='staff_reply', password='pass')
+        response = self.client.post(self.url, {'body': 'Staff snooping'})
+        self.assertEqual(response.status_code, 403)
+
+    def test_get_redirects_to_detail(self):
+        """GET request redirects back to the detail page without creating a message."""
+        self.client.login(username='reply_user', password='pass')
+        response = self.client.get(self.url)
+        self.assertRedirects(
+            response,
+            reverse('website:inquiry_mine_detail', args=[self.inquiry.pk]),
+        )

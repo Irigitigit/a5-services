@@ -303,3 +303,32 @@ def inquiry_mine_detail(request, pk):
         'replies':   thread,
         'can_reply': True,
     })
+
+
+@_ratelimit(key='user_or_ip', rate='10/h', method='POST', block=True)
+def inquiry_customer_reply(request, pk):
+    """POST /inquiries/mine/<pk>/reply/ — customer sends a follow-up message.
+
+    Ownership-scoped: only the customer who owns this inquiry may reply.
+    GET requests redirect to the detail page (no separate form page needed).
+    Empty bodies are silently ignored so accidental blank submits are harmless.
+    No inquiry status change — that is the staff's responsibility.
+    """
+    if not request.user.is_authenticated or request.user.role != 'customer':
+        raise PermissionDenied
+    if request.method != 'POST':
+        return redirect('website:inquiry_mine_detail', pk=pk)
+    try:
+        customer = Customer.objects.get(account=request.user)
+    except Customer.DoesNotExist:
+        return redirect('website:contact')
+    inquiry = get_object_or_404(Inquiry, pk=pk, customer=customer)
+    body = request.POST.get('body', '').strip()
+    if body:
+        InquiryMessage.objects.create(
+            inquiry=inquiry,
+            sender=InquiryMessage.Sender.CUSTOMER,
+            author=request.user,
+            body=body,
+        )
+    return redirect('website:inquiry_mine_detail', pk=pk)
