@@ -52,7 +52,7 @@
         <a href="{% url 'website:inquiry_mine' %}" class="text-slate-700 dark:text-slate-200 hover:text-primary-500">My Inquiries</a>
         <a href="{% url 'account_logout' %}" class="text-slate-500">Sign out</a>
       {% else %}
-        <a href="{% url 'account_login' %}" class="text-slate-700 dark:text-slate-200 hover:text-primary-500">Sign in with Google</a>
+        <a href="{% url 'website:customer_login' %}" class="text-slate-700 dark:text-slate-200 hover:text-primary-500">Sign in</a>
       {% endif %}
     </nav>
   </div>
@@ -77,7 +77,7 @@
           <a href="{% url 'website:inquiry_mine' %}" class="hidden md:inline text-sm text-slate-600 dark:text-slate-300 hover:text-primary-500">My Inquiries</a>
           <a href="{% url 'account_logout' %}" class="hidden md:inline text-sm text-slate-400 hover:text-slate-600">Sign out</a>
         {% else %}
-          <a href="{% url 'account_login' %}" class="hidden md:inline text-sm font-semibold bg-primary-500 hover:bg-primary-600 text-white px-4 py-1.5 rounded-full transition-colors">Sign in</a>
+          <a href="{% url 'website:customer_login' %}" class="hidden md:inline text-sm font-semibold bg-primary-500 hover:bg-primary-600 text-white px-4 py-1.5 rounded-full transition-colors">Sign in</a>
         {% endif %}
         <button onclick="document.getElementById('mobile-menu').classList.remove('hidden')"
           class="md:hidden w-8 h-8 flex items-center justify-center text-slate-500">☰</button>
