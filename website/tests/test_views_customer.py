@@ -1,4 +1,4 @@
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from core.models import Customer, User
@@ -109,6 +109,7 @@ class InquiryMineDetailViewTest(TestCase):
         self.assertTrue(response.context.get('can_reply'))
 
 
+@override_settings(RATELIMIT_ENABLE=False)
 class InquiryCustomerReplyTest(TestCase):
     def setUp(self):
         self.user = _make_customer_user(username='reply_user')

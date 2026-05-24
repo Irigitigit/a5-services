@@ -1,7 +1,7 @@
 {% extends "socialaccount/base_entrance.html" %}
 {% load i18n %}{% load socialaccount %}
 {% block head_title %}Sign In — A5 Services{% endblock %}
-{% block body %}
+{% block content %}
 <div class="text-center mb-6">
   <h1 class="text-xl font-bold text-slate-900 dark:text-white font-serif mb-1">
     Continue with {{ sociallogin.account.get_provider.name }}
@@ -27,4 +27,4 @@
     ← Back to A5 Services
   </a>
 </p>
-{% endblock %}
+{% endblock content %}
