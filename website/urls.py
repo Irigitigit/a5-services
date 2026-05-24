@@ -5,6 +5,9 @@ from . import views
 app_name = 'website'
 
 urlpatterns = [
+    # Customer auth
+    path('signin/', views.CustomerLoginView.as_view(), name='customer_login'),
+
     # Public pages
     path('',                views.landing_page,    name='landing'),
     path('services/',       views.services_page,   name='services'),

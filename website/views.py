@@ -1,6 +1,7 @@
 import time
 from functools import wraps
 
+from django.contrib import messages
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
 from django.db.models import Prefetch
@@ -14,9 +15,32 @@ from core.models import ActivityLog, Customer, User
 from printing.models import Service, ServiceVariant
 from rentals.models import TentType
 
+from allauth.account.views import LoginView as AllauthLoginView
+
 from .forms import InquiryForm
 from .models import Inquiry, InquiryMessage
 from .services import send_inquiry_notification
+
+
+# ── Customer login ────────────────────────────────────────────────────────────
+
+class CustomerLoginView(AllauthLoginView):
+    """Customer-facing login page at /signin/.
+
+    Extends allauth's LoginView so email-based authentication works for accounts
+    created without a memorable username (allauth auto-generates usernames for
+    email-only signups). Post-login redirect is handled by CustomerAccountAdapter.
+
+    Authenticated visitors are immediately redirected to prevent seeing the form.
+    """
+    template_name = 'website/customer_login.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            if getattr(request.user, 'role', '') in ('staff', 'admin'):
+                return redirect(reverse('core:dashboard'))
+            return redirect(reverse('website:inquiry_mine'))
+        return super().dispatch(request, *args, **kwargs)
 
 
 # ── Decorators ────────────────────────────────────────────────────────────────
@@ -60,13 +84,16 @@ def services_page(request):
 
 
 def contact_page(request):
+    if not request.user.is_authenticated:
+        return redirect_to_login(request.get_full_path())
+    if request.user.role != 'customer':
+        raise PermissionDenied('This page is for customers only.')
     initial = {}
-    if request.user.is_authenticated and request.user.role == 'customer':
-        try:
-            cp = Customer.objects.get(account=request.user)
-            initial = {'name': cp.name, 'email': cp.email}
-        except Customer.DoesNotExist:
-            pass
+    try:
+        cp = Customer.objects.get(account=request.user)
+        initial = {'name': cp.name, 'email': cp.email}
+    except Customer.DoesNotExist:
+        pass
     form = InquiryForm(initial=initial)
     return render(request, 'website/contact.html', {'form': form})
 
@@ -250,7 +277,11 @@ def inquiry_mine(request):
         return redirect_to_login(request.get_full_path())
     if request.user.role != 'customer':
         raise PermissionDenied
-    customer = get_object_or_404(Customer, account=request.user)
+    try:
+        customer = Customer.objects.get(account=request.user)
+    except Customer.DoesNotExist:
+        messages.warning(request, 'No customer profile is linked to your account yet.')
+        return redirect('website:contact')
     inquiries = customer.inquiries.order_by('-created_at')
     return render(request, 'website/inquiry_mine.html', {'inquiries': inquiries})
 
@@ -260,7 +291,11 @@ def inquiry_mine_detail(request, pk):
         return redirect_to_login(request.get_full_path())
     if request.user.role != 'customer':
         raise PermissionDenied
-    customer = get_object_or_404(Customer, account=request.user)
+    try:
+        customer = Customer.objects.get(account=request.user)
+    except Customer.DoesNotExist:
+        messages.warning(request, 'No customer profile is linked to your account yet.')
+        return redirect('website:contact')
     inquiry  = get_object_or_404(Inquiry, pk=pk, customer=customer)
     thread   = inquiry.messages.order_by('created_at')
     return render(request, 'website/inquiry_mine_detail.html', {

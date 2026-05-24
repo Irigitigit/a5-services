@@ -262,3 +262,56 @@ class CustomerSignupTest(TestCase):
         request.user.role = 'admin'
         url = adapter.get_login_redirect_url(request)
         self.assertEqual(url, reverse('core:dashboard'))
+
+
+class CustomerLoginViewTest(TestCase):
+    """Tests for the customer-facing login page at /signin/."""
+
+    def setUp(self):
+        self.url = reverse('website:customer_login')
+        self.customer = User.objects.create_user(
+            username='cust_login',
+            email='cust@test.com',
+            password='TestPass123!',
+            role='customer',
+        )
+        self.staff = User.objects.create_user(
+            username='staff_login',
+            password='TestPass123!',
+            role='staff',
+        )
+
+    def test_get_returns_200(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+
+    def test_uses_customer_login_template(self):
+        response = self.client.get(self.url)
+        self.assertTemplateUsed(response, 'website/customer_login.html')
+
+    def test_authenticated_customer_redirected_to_mine(self):
+        self.client.force_login(self.customer)
+        response = self.client.get(self.url)
+        self.assertRedirects(
+            response, reverse('website:inquiry_mine'),
+            fetch_redirect_response=False,
+        )
+
+    def test_authenticated_staff_redirected_to_dashboard(self):
+        self.client.force_login(self.staff)
+        response = self.client.get(self.url)
+        self.assertRedirects(
+            response, reverse('core:dashboard'),
+            fetch_redirect_response=False,
+        )
+
+    def test_valid_login_redirects_customer_to_inquiry_mine(self):
+        """Posting valid credentials to /signin/ sends customers to /inquiries/mine/."""
+        response = self.client.post(self.url, {
+            'login': 'cust_login',   # allauth's form field is 'login', not 'username'
+            'password': 'TestPass123!',
+        })
+        self.assertRedirects(
+            response, reverse('website:inquiry_mine'),
+            fetch_redirect_response=False,
+        )
