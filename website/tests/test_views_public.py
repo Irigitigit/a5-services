@@ -342,3 +342,16 @@ class LogoutBehaviourTest(TestCase):
         self.assertEqual(response.status_code, 302)
         # Follow the redirect and verify the user is no longer authenticated
         self.assertFalse(response.wsgi_request.user.is_authenticated)
+
+
+class AllauthBrandingTest(TestCase):
+    def test_allauth_login_uses_website_base(self):
+        """allauth's /accounts/login/ renders inside website/base.html via layout override."""
+        response = self.client.get('/accounts/login/')
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'website/base.html')
+
+    def test_allauth_login_uses_our_layout_override(self):
+        """Our allauth/layouts/base.html override is active, not allauth's bundled version."""
+        response = self.client.get('/accounts/login/')
+        self.assertTemplateUsed(response, 'allauth/layouts/base.html')

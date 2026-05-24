@@ -1,0 +1,30 @@
+{% extends "socialaccount/base_entrance.html" %}
+{% load i18n %}
+{% block head_title %}Sign In — A5 Services{% endblock %}
+{% block body %}
+<div class="text-center mb-6">
+  <h1 class="text-xl font-bold text-slate-900 dark:text-white font-serif mb-1">
+    Continue with Google
+  </h1>
+  <p class="text-sm text-slate-500 dark:text-slate-400">
+    Connect your Google account to access A5 Services.
+  </p>
+</div>
+
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit"
+    class="w-full bg-primary-500 hover:bg-primary-600 active:scale-[0.97] text-white font-semibold
+           px-6 py-3 rounded-xl text-sm transition-all duration-150 mt-4
+           focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2">
+    {% trans "Continue" %}
+  </button>
+</form>
+
+<p class="text-center mt-4 text-xs text-slate-400">
+  <a href="{% url 'website:landing' %}" class="hover:text-primary-500 transition-colors">
+    ← Back to A5 Services
+  </a>
+</p>
+{% endblock %}
