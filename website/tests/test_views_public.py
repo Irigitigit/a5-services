@@ -334,10 +334,11 @@ class LogoutBehaviourTest(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response['Location'], '/')
 
-    def test_logout_skips_confirmation_page(self):
-        """GET /accounts/logout/ logs out immediately — does not render a confirmation form."""
+    def test_user_is_logged_out_after_redirect(self):
+        """After the logout redirect, the user's session is cleared."""
         user = User.objects.create_user(username='logout_user2', password='pass', role='customer')
         self.client.login(username='logout_user2', password='pass')
         response = self.client.get(reverse('account_logout'))
-        # 302 = immediate redirect (logged out). 200 would mean it showed the confirmation form.
         self.assertEqual(response.status_code, 302)
+        # Follow the redirect and verify the user is no longer authenticated
+        self.assertFalse(response.wsgi_request.user.is_authenticated)
