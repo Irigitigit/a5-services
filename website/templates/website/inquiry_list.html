@@ -24,7 +24,7 @@
 <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 divide-y divide-slate-100 dark:divide-slate-700">
   {% for inq in inquiries %}
   <a href="{% url 'website:inquiry_detail' inq.pk %}"
-    class="flex items-start justify-between gap-4 p-4 hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors">
+    class="flex items-start justify-between gap-4 p-4 hover:bg-slate-50 dark:hover:bg-slate-700/40 transition-colors">
     <div class="flex-1 min-w-0">
       <p class="font-semibold text-slate-900 dark:text-white truncate">{{ inq.name }}</p>
       <p class="text-sm text-slate-500 dark:text-slate-400 truncate mt-0.5">{{ inq.message|truncatechars:60 }}</p>

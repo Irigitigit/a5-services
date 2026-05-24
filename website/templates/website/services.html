@@ -31,7 +31,7 @@
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
             {% for variant in service.variants.all %}
-            <tr class="hover:bg-slate-50 dark:hover:bg-slate-750">
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/40 transition-colors">
               <td class="p-3 text-slate-800 dark:text-slate-200">
                 {{ variant.label }}
                 {% if variant.pricing_tiers.exists %}

@@ -8,7 +8,8 @@
 
   {# Prevent dark mode flash #}
   <script>
-    const _t = localStorage.getItem('theme') || 'light';
+    const _t = localStorage.getItem('theme') ||
+               (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     if (_t === 'dark') document.documentElement.classList.add('dark');
   </script>
 
