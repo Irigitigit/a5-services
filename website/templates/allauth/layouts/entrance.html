@@ -1,6 +1,6 @@
 {% extends "allauth/layouts/base.html" %}
 {% block content_outer %}
 <div class="max-w-md mx-auto px-4 py-16">
-  {% block content %}{% endblock %}
+  {% block content %}{% block body %}{% endblock %}{% endblock %}
 </div>
 {% endblock %}
