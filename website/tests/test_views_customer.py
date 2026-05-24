@@ -90,7 +90,8 @@ class InquiryMineDetailViewTest(TestCase):
         )
         self.assertEqual(response.status_code, 404)
 
-    def test_thread_in_context(self):
+    def test_replies_in_context(self):
+        """Context key is 'replies' (not 'thread') and contains InquiryMessages."""
         InquiryMessage.objects.create(
             inquiry=self.inquiry,
             sender=InquiryMessage.Sender.CUSTOMER,
@@ -98,4 +99,11 @@ class InquiryMineDetailViewTest(TestCase):
         )
         self.client.login(username='cust_user', password='pass')
         response = self.client.get(self.url)
-        self.assertEqual(response.context['thread'].count(), 1)
+        self.assertIn('replies', response.context)
+        self.assertEqual(response.context['replies'].count(), 1)
+
+    def test_can_reply_in_context(self):
+        """Context always contains can_reply=True so the reply form is visible."""
+        self.client.login(username='cust_user', password='pass')
+        response = self.client.get(self.url)
+        self.assertTrue(response.context.get('can_reply'))

@@ -299,6 +299,7 @@ def inquiry_mine_detail(request, pk):
     inquiry  = get_object_or_404(Inquiry, pk=pk, customer=customer)
     thread   = inquiry.messages.order_by('created_at')
     return render(request, 'website/inquiry_mine_detail.html', {
-        'inquiry': inquiry,
-        'thread':  thread,
+        'inquiry':   inquiry,
+        'replies':   thread,
+        'can_reply': True,
     })
